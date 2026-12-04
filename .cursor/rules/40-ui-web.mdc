@@ -1,0 +1,30 @@
+---
+description: Règles UI du site web et du back-office (design system AFRIKVITAE, responsive, accessibilité)
+globs: src/app/**/*.tsx, src/components/**/*.tsx, src/app/globals.css
+alwaysApply: false
+---
+
+# UI web AFRIKVITAE
+
+## Design system
+
+- Les tokens viennent de `design/tokens.json` et sont déclarés dans `src/app/globals.css` via `@theme` (Tailwind v4), en reprenant les **noms** du design system : `primary`, `primary-container`, `secondary`, `secondary-container`, `tertiary`, `surface`, `surface-container-lowest` … `surface-container-highest`, `on-surface`, `on-surface-variant`, `outline`, `outline-variant`, `error`… Mode sombre par variables CSS sous `.dark`.
+- Les variables shadcn (`--background`, `--primary`, `--card`, `--border`, `--ring`…) sont mappées sur ces tokens : aucune couleur hexadécimale dans les composants.
+- Polices via `next/font/google` : **Red Hat Text** (titres), **Radio Canada Big** (texte, labels), **Spline Sans Mono** (montants FCFA, codes domaine, métriques).
+- Échelle typographique, espacements (pas de 4 px), rayons (`sm 6`, `DEFAULT 10`, `md 12`, `lg 16`, `xl 24`, `full`) et durées de motion (100 / 250 / 150 ms) : ceux de `tokens.json`.
+- Usage des couleurs : bleu = actions et navigation ; or = Premium et mises en avant ; vert = disponibilité immédiate, vérifié, succès. Jamais l'or pour une action principale.
+
+## Reprise des maquettes
+
+- Avant de construire une page, ouvre la maquette `design/stitch/<NN>-*.html` correspondante et reprends : ordre des blocs, libellés exacts, badges, états. Les maquettes sont en 390 px : le web les étend (grilles 2-3 colonnes, panneau de filtres latéral au lieu du tiroir, tableau au lieu des listes de cartes quand c'est plus lisible).
+- Espaces connectés : barre latérale sur desktop, barre de navigation basse sur mobile (mêmes entrées que la maquette : Candidat = Accueil, Offres, Profil, Messages ; Recruteur = Recherche, Offres, Favoris, Compte).
+- Admin : shadcn « dashboard » sobre, barre latérale, fil d'Ariane, tableaux TanStack paginés côté serveur avec recherche, filtres, tri, export CSV.
+
+## Qualité
+
+- Chaque liste a ses états : chargement (squelettes), vide (message + action), erreur (message + réessayer).
+- Accessibilité WCAG 2.1 AA : contrastes du design system, focus visible, labels associés, navigation clavier dans tiroirs et modales, `aria-live` pour les toasts.
+- Responsive testé à 375, 768, 1280 px.
+- Formulaires : react-hook-form + Zod (mêmes schémas que l'API), erreurs sous le champ, bouton désactivé pendant l'envoi.
+- Format des montants : helper `formatXAF(45000)` → `45 000 FCFA` (espace insécable) en `font-mono tabular-nums`.
+- SEO de la landing et des pages offres publiques : métadonnées, Open Graph, `sitemap.ts`, `robots.ts`. Les espaces connectés et l'admin sont `noindex`.

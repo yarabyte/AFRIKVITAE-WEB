@@ -1,0 +1,9 @@
+// Schéma Prisma AFRIKVITAE — modèles métier ajoutés dans les prompts suivants.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

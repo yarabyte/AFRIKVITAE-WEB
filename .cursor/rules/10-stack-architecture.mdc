@@ -1,0 +1,76 @@
+---
+description: Stack technique et architecture en couches du projet Next.js AFRIKVITAE
+alwaysApply: true
+---
+
+# Stack
+
+- **Next.js** (dernière version stable, App Router, Server Components par défaut), **TypeScript strict** (`strict`, `noUncheckedIndexedAccess`).
+- **pnpm**, Node LTS.
+- **PostgreSQL** + **Prisma** (dernière version stable ; suis la configuration recommandée par la doc de la version installée : `prisma.config.ts`, generator et `output` explicites si requis). Extensions Postgres : `unaccent`, `pg_trgm`.
+- **Better Auth** pour l'authentification (plugins : `emailOTP`, `bearer`, `expo`, `admin` si utile).
+- **Zod** pour toute validation (entrées API, formulaires, env). Schémas partagés dans `src/schemas`.
+- **OpenAPI** généré depuis les schémas Zod (`@asteasolutions/zod-to-openapi` ou équivalent maintenu) → `GET /api/v1/openapi.json` + page de doc (Scalar) sur `/api/docs` en dev.
+- **Tailwind CSS v4** (config CSS-first `@theme`) + **shadcn/ui** pour le web et l'admin. Icônes : `lucide-react` côté admin ; Material Symbols Outlined autorisé côté site pour coller aux maquettes.
+- **TanStack Query** côté client uniquement quand un Server Component ne suffit pas ; **react-hook-form** + Zod pour les formulaires ; **TanStack Table** pour les tableaux admin ; **Recharts** pour les graphiques KPI.
+- **next-intl** (fr par défaut, en préparé).
+- Stockage fichiers : **S3 compatible** (MinIO auto-hébergé sur le VPS) via `@aws-sdk/client-s3` + URLs pré-signées. Bucket privé.
+- E-mails : **Nodemailer** (SMTP) + **React Email** pour les gabarits. Mailpit en dev.
+- Push : **expo-server-sdk** (tokens Expo des apps mobiles).
+- Paiement : **CinetPay** (Mobile Money MTN/Orange + carte), derrière une interface `PaymentProvider`.
+- Tâches planifiées : route `POST /api/cron/<job>` protégée par `CRON_SECRET`, déclenchée par le cron du VPS (ou un conteneur cron). Pas de dépendance à un service managé.
+- Tests : **Vitest** (unitaires + intégration sur une base Postgres de test), **Playwright** (e2e web).
+- Logs : **pino** (JSON), corrélation par `requestId`. Erreurs : Sentry optionnel via variable d'env.
+- Déploiement : **Docker** (image `output: "standalone"`) sur VPS, derrière un reverse proxy TLS.
+
+Vérifie les API exactes des librairies dans leur documentation à jour avant de les utiliser ; ne devine pas une signature.
+
+# Arborescence
+
+```
+src/
+  app/
+    (public)/            landing, pages légales, offres publiques
+    (auth)/              connexion, inscription, vérification, mot de passe
+    (candidate)/espace-candidat/...
+    (recruiter)/espace-recruteur/...
+    admin/...
+    api/
+      auth/[...all]/route.ts     Better Auth
+      v1/<ressource>/route.ts    API REST publique (web + mobile)
+      webhooks/cinetpay/route.ts
+      cron/<job>/route.ts
+  server/
+    auth/                config Better Auth, getViewer(), requireRole()
+    db/                  client Prisma (singleton), helpers de transaction
+    services/            logique métier pure, une classe/module par domaine
+    repositories/        accès Prisma, requêtes SQL brutes (recherche)
+    policies/            projectCandidate(), entitlements, contrôles d'accès
+    payments/            PaymentProvider, CinetPayProvider, MockProvider
+    notifications/       dispatch in-app / push / e-mail
+    storage/             S3 presign, clés, suppression
+    jobs/                logique des crons
+    http/                handler(), erreurs typées, pagination, rate limit
+    openapi/             registre, génération du document
+  schemas/               schémas Zod partagés (entrée/sortie API)
+  components/            UI web (ui/ = shadcn)
+  emails/                gabarits React Email
+  i18n/
+  lib/                   utilitaires purs (format FCFA, dates Africa/Douala)
+prisma/
+  schema.prisma, migrations/, seed/
+docs/  design/  tests/
+```
+
+# Règles d'architecture
+
+- **Route Handler fin** : parse + valide (Zod) → appelle un service → sérialise. Aucune requête Prisma directe dans `app/`.
+- Toutes les routes `/api/v1` passent par un wrapper `handler({ auth, roles, input, output }, fn)` qui gère : session (cookie **ou** bearer), rôle, validation, erreurs typées → format `{ error: { code, message, details } }`, `requestId`, logs.
+- Les Server Components et Server Actions du site **appellent les mêmes services** que l'API, jamais l'API HTTP elle-même.
+- Toute donnée candidat destinée à un tiers passe par `projectCandidate()` (voir règle sécurité).
+- Les entitlements sont calculés par `getEntitlements(viewer)` (plan actif + quotas + compteurs) et mis en cache par requête.
+- Les opérations qui changent de l'argent, un abonnement, un rôle ou une visibilité sont dans une transaction Prisma et écrivent un `AuditLog`.
+- Dates stockées en UTC ; affichage et périodes de quota en `Africa/Douala`.
+- Les montants sont des entiers (XAF, pas de centimes).
+- Pas de `any`. Pas de logique métier dans les composants React.
+- Variables d'environnement validées au démarrage par un schéma Zod (`src/env.ts`) ; `.env.example` tenu à jour.

@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: afrikvitae-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: afrikvitae
+      POSTGRES_PASSWORD: afrikvitae
+      POSTGRES_DB: afrikvitae
+    ports:
+      # Port hôte élevé pour éviter les PostgreSQL locaux (5432/5433)
+      - "15432:5432"
+    volumes:
+      - afrikvitae_pg_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-extensions.sh:/docker-entrypoint-initdb.d/01-init-extensions.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afrikvitae -d afrikvitae"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # MinIO CE images retirées de Docker Hub / Quay (sept. 2026) → fork S3-compatible pgsty/silo
+  minio:
+    image: pgsty/silo:latest
+    container_name: afrikvitae-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: afrikvitae
+      MINIO_ROOT_PASSWORD: afrikvitae_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - afrikvitae_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  minio-init:
+    image: amazon/aws-cli:latest
+    container_name: afrikvitae-minio-init
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: afrikvitae
+      AWS_SECRET_ACCESS_KEY: afrikvitae_secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo 'Attente du stockage S3…'
+        until aws --endpoint-url http://minio:9000 s3 ls >/dev/null 2>&1; do
+          sleep 1
+        done
+        aws --endpoint-url http://minio:9000 s3 mb s3://afrikvitae 2>/dev/null || true
+        echo 'Bucket privé afrikvitae prêt.'
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: afrikvitae-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  afrikvitae_pg_data:
+  afrikvitae_minio_data:

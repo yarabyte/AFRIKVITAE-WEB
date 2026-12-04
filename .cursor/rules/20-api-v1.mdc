@@ -1,0 +1,36 @@
+---
+description: Conventions de l'API REST v1 consommée par le web et l'app mobile Expo
+globs: src/app/api/**/*.ts, src/schemas/**/*.ts, src/server/http/**/*.ts, src/server/openapi/**/*.ts
+alwaysApply: false
+---
+
+# API v1 — contrat avec l'app mobile
+
+L'app Expo génère son client TypeScript depuis `/api/v1/openapi.json`. **Toute route doit donc être déclarée dans le registre OpenAPI** avec ses schémas d'entrée, de sortie et d'erreur, un `operationId` stable en camelCase (`getCandidateProfile`, `searchTalents`…) et un `tag` par domaine (`candidate`, `recruiter`, `offers`, `messaging`, `billing`, `common`).
+
+## Format
+
+- JSON `camelCase`, dates ISO 8601 UTC, montants entiers + `currency`.
+- Pagination par curseur : `?cursor=&limit=` (défaut 20, max 50) → `{ items, nextCursor, total? }`.
+- Erreur : `{ error: { code, message, details? } }`. `message` est en français et affichable tel quel. Codes : `VALIDATION_ERROR` 422, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `EMAIL_NOT_VERIFIED` 403, `ACCOUNT_SUSPENDED` 403, `NOT_FOUND` 404, `CONFLICT` 409, `QUOTA_EXCEEDED` 402 (`details.quotaKey`, `details.limit`, `details.used`), `PLAN_REQUIRED` 402 (`details.feature`), `RATE_LIMITED` 429.
+- `VALIDATION_ERROR` renvoie `details.fieldErrors: Record<string, string[]>` pour que les formulaires mobiles affichent l'erreur sous le champ.
+
+## Authentification
+
+- Web : cookie de session Better Auth.
+- Mobile : `Authorization: Bearer <token>` (plugins `bearer` + `expo` de Better Auth). Le wrapper `handler()` accepte les deux.
+- `trustedOrigins` inclut le schéma de deep link de l'app (`afrikvitae://`) et les origines web.
+- Toute route non publique exige `emailVerified = true`, sauf `/me`, `/onboarding/*` et les routes d'auth.
+
+## Stabilité du contrat
+
+- On n'enlève ni ne renomme un champ de réponse dans `v1` : on ajoute. Un changement cassant = `v2`.
+- Les enums sont exposés en `UPPER_SNAKE_CASE` et listés dans `GET /referentials` avec leurs libellés fr/en, pour que le mobile n'ait aucun libellé métier en dur.
+- Après chaque modification de route : régénère `openapi.json` (script `pnpm openapi:generate` qui écrit aussi `public/openapi.json`), mets à jour `docs/api-v1-endpoints.md`, ajoute un test d'intégration.
+
+## Performance
+
+- Cible < 3 s (CDC §20), viser < 300 ms p95 pour les lectures courantes.
+- `select` Prisma explicites, pas de N+1, index sur toutes les colonnes de filtre.
+- `GET /referentials` : `ETag` + `Cache-Control: public, max-age=86400`.
+- Compression gzip par le reverse proxy ; réponses de liste sans champs lourds.

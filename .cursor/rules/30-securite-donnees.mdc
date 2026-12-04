@@ -1,0 +1,44 @@
+---
+description: Sécurité, contrôle d'accès, protection des données candidats (Privacy by Design)
+alwaysApply: true
+---
+
+# Sécurité et données personnelles
+
+## Contrôle d'accès
+
+- Chaque route déclare `auth` et `roles` dans `handler()`. Par défaut : authentifié + e-mail vérifié.
+- Vérifie **toujours** la propriété de la ressource (un candidat ne lit que ses candidatures, un recruteur que les offres de son organisation). Teste le cas « autre utilisateur » dans les tests d'intégration.
+- Admin : `MODERATOR` < `ADMIN` < `SUPER_ADMIN`. Tarifs, paramètres, gestion des admins = `SUPER_ADMIN`.
+- Un compte `SUSPENDED` ou `DELETED` reçoit `ACCOUNT_SUSPENDED` sur toute route.
+
+## Projection des données candidat
+
+- `src/server/policies/project-candidate.ts` est **l'unique** sortie des données d'un candidat vers un tiers. Niveaux `CARD`, `LIMITED`, `FULL` définis dans `docs/regles-metier.md` §4.
+- Les champs `email`, `phone` et adresse ne sont **jamais** inclus, quel que soit le niveau.
+- Couverture de tests 100 % sur ce fichier (un test par champ et par niveau, plus `hideExactCity` et chaque valeur de `cvVisibility`).
+
+## Fichiers
+
+- Bucket privé. Clés non devinables : `<kind>/<userId>/<uuid>.<ext>`.
+- Téléversement par URL pré-signée PUT (5 min), contrôle MIME + taille côté serveur après upload (`HeadObject`) : photo ≤ 5 Mo (jpeg/png/webp), CV ≤ 10 Mo (pdf uniquement, vérifier la signature `%PDF`).
+- Lecture par URL pré-signée GET (5 min) générée **après** contrôle des droits ; jamais d'URL publique permanente. Téléchargement de CV d'un candidat par un recruteur → `AuditLog CV_DOWNLOADED`.
+
+## Auth et sessions
+
+- Mots de passe : hachage géré par Better Auth (scrypt) ; règle minimale « 8 caractères dont 1 chiffre » (maquette 07), validée côté serveur.
+- Codes OTP : 6 chiffres, 10 min, 5 essais max, renvoi limité (45 s minimum, maquette 07).
+- Rate limiting : Better Auth pour `/api/auth/*` ; middleware dédié pour `/api/v1/*` (par IP et par utilisateur ; plus strict sur recherche, contact, checkout).
+- Cookies `httpOnly`, `secure`, `sameSite=lax`. Révocation de sessions depuis les paramètres.
+
+## Applicatif
+
+- Toute entrée validée par Zod ; aucune concaténation SQL : `Prisma.sql` / `$queryRaw` paramétré pour la recherche plein texte.
+- Contenu riche (résumé, description d'offre, messages) : texte brut stocké, rendu échappé ; si Markdown un jour, sanitiser.
+- En-têtes de sécurité (CSP, HSTS, X-Frame-Options, Referrer-Policy) dans `next.config` ; CSRF : Server Actions protégées nativement, routes mutantes cookie → vérification d'origine.
+- Webhook CinetPay : ne jamais faire confiance au corps reçu. Vérifier le jeton HMAC (`x-token`) **et** reconfirmer le statut via l'API de vérification CinetPay avant toute activation. Idempotent par `transactionId`.
+- Secrets uniquement en variables d'environnement ; rien dans le dépôt ; ne jamais les logger. Masquer les numéros de téléphone dans les logs (`+2376****12`).
+
+## Journal d'audit
+
+`AuditLog { actorId, actorRole, action, entityType, entityId, metadata, ip, userAgent, createdAt }`, en écriture seule. Actions minimales : connexions admin, changement de rôle/statut, modération, consultation `FULL`, téléchargement de CV, export, changement de tarif/paramètre, activation/annulation d'abonnement, suppression de compte.

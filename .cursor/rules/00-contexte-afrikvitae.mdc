@@ -1,0 +1,48 @@
+---
+description: Contexte produit AFRIKVITAE et sources de vérité du projet web (API + web + admin)
+alwaysApply: true
+---
+
+# AFRIKVITAE — projet web-afrikvitae
+
+Tu travailles sur **web-afrikvitae**, le projet Next.js d'AFRIKVITAE, plateforme qui met en relation les expertises africaines (lancement Cameroun) et les recruteurs. Ce projet contient **trois choses** :
+
+1. **L'API REST v1** (`/api/v1/*`) consommée par ce site **et** par l'application mobile Expo (dépôt séparé `mobile-afrikvitae`). C'est le seul backend.
+2. **Le site web** : landing publique + espace Candidat + espace Recruteur, avec le même fonctionnel que le mobile.
+3. **Le back-office admin** (`/admin`).
+
+## Sources de vérité (lis-les avant de coder une fonctionnalité)
+
+- `docs/cahier-des-charges.md` : besoin fonctionnel (CDC V2, inclut le modèle économique élargi §28-41).
+- `docs/regles-metier.md` : valeurs par défaut des quotas, visibilité, statuts, matching, notifications. **Prioritaire** sur le CDC quand le CDC dit « à définir ».
+- `docs/api-v1-endpoints.md` : carte des routes de l'API. Si tu ajoutes ou modifies une route, mets ce fichier à jour.
+- `design/tokens.json` + `design/design-system.md` : design system (couleurs, typo, rayons, motion).
+- `design/stitch/*.html` : 18 maquettes mobiles (HTML + Tailwind). Elles définissent le contenu, la hiérarchie et les libellés de chaque écran ; le web les adapte en responsive.
+
+Le dossier `components/` cité dans `design-system.md` n'est pas fourni : déduis les composants des maquettes.
+
+## Rôles
+
+`CANDIDATE`, `RECRUITER` (membre d'une `Organization`), `MODERATOR`, `ADMIN`, `SUPER_ADMIN`. Gratuit/Premium n'est pas un rôle : ce sont des entitlements calculés depuis l'abonnement actif.
+
+## Principes non négociables (CDC §36 « Principes de confiance »)
+
+- Les coordonnées personnelles d'un candidat (e-mail, téléphone) ne sortent **jamais** de l'API vers un recruteur. Le contact passe par la messagerie après acceptation.
+- Le CV n'est transmis que selon le consentement du candidat et le plan du recruteur.
+- Le classement repose sur la pertinence professionnelle ; le paiement ne modifie pas silencieusement le matching.
+- L'abonnement ne garantit ni entretien ni recrutement : ce texte figure sur tout écran de paiement.
+- Prix, quotas, durées : **jamais en dur**. Toujours lus depuis `Plan`, `PlanQuota`, `AppSetting`.
+
+## Langue et ton
+
+- Code, noms de variables, commits : anglais.
+- Interface, messages d'erreur renvoyés par l'API, e-mails : **français** professionnel et chaleureux, casse de phrase (« Compléter mon profil »). Anglais préparé via i18n.
+- Montants : `45 000 FCFA` (espace insécable, police mono, `tabular-nums`). Lieux : `Ville, Pays`.
+- Jamais de Lorem Ipsum ni d'emojis comme icônes.
+
+## Manière de travailler
+
+- Un prompt = une étape livrable. Ne réalise que le périmètre demandé ; note les idées hors périmètre dans `docs/backlog.md`.
+- Avant de coder : résume en 5 lignes ce que tu vas faire et les fichiers touchés.
+- Après avoir codé : lance `pnpm typecheck`, `pnpm lint`, `pnpm test` et corrige jusqu'au vert. Termine par la liste des critères d'acceptation cochés et le message de commit proposé (Conventional Commits).
+- Si une information manque, choisis l'option la plus simple compatible avec `docs/regles-metier.md`, et écris la décision dans `docs/decisions.md`.
