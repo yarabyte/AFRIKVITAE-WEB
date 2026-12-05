@@ -12,35 +12,44 @@
 - Codes d'erreur métier : `VALIDATION_ERROR` (422), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `QUOTA_EXCEEDED` (402), `PLAN_REQUIRED` (402), `RATE_LIMITED` (429), `EMAIL_NOT_VERIFIED` (403), `ACCOUNT_SUSPENDED` (403).
 - En-têtes envoyés par le mobile : `X-Client: mobile`, `X-App-Version`, `Accept-Language: fr|en`.
 
-## Auth (géré par Better Auth sous `/api/auth/*`)
+## Auth (Better Auth 1.7 sous `/api/auth/*`)
 
-| Méthode | Route                                                                           | Rôle                                                 |
-| ------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| POST    | `/api/auth/sign-up/email`                                                       | Inscription (e-mail, mot de passe, nom, rôle choisi) |
-| POST    | `/api/auth/email-otp/send-verification-otp`                                     | Envoi du code à 6 chiffres                           |
-| POST    | `/api/auth/email-otp/verify-email`                                              | Vérification du code                                 |
-| POST    | `/api/auth/sign-in/email`                                                       | Connexion                                            |
-| POST    | `/api/auth/sign-out`                                                            | Déconnexion                                          |
-| POST    | `/api/auth/forget-password/email-otp` puis `/api/auth/email-otp/reset-password` | Mot de passe oublié par code                         |
-| GET     | `/api/auth/get-session`                                                         | Session courante                                     |
+Détail des flux web / mobile : [`docs/auth.md`](./auth.md).
 
-(Les chemins exacts sont ceux exposés par la version installée de Better Auth et de ses plugins : les vérifier et mettre ce tableau à jour.)
+| Méthode | Route                                        | Rôle                                                                                |
+| ------- | -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| POST    | `/api/auth/sign-up/email`                    | Inscription (`email`, `password`, `name`, `intendedRole`)                           |
+| POST    | `/api/auth/email-otp/send-verification-otp`  | Envoi / renvoi OTP (`type`: `email-verification` \| `forget-password` \| `sign-in`) |
+| POST    | `/api/auth/email-otp/verify-email`           | Vérification du code e-mail                                                         |
+| POST    | `/api/auth/sign-in/email`                    | Connexion (rate limit 5 / 15 min / IP)                                              |
+| POST    | `/api/auth/sign-out`                         | Déconnexion                                                                         |
+| POST    | `/api/auth/forget-password/email-otp`        | Demande OTP mot de passe oublié                                                     |
+| POST    | `/api/auth/email-otp/request-password-reset` | Alias demande OTP reset                                                             |
+| POST    | `/api/auth/email-otp/reset-password`         | Nouveau mot de passe (`email`, `otp`, `password`)                                   |
+| GET     | `/api/auth/get-session`                      | Session courante                                                                    |
+
+Mobile : jeton Bearer via en-tête de réponse `set-auth-token` (plugin `bearer`), à renvoyer en `Authorization: Bearer <token>`.
 
 ## Commun
 
-| Méthode   | Route                                                                              | Description                                                                                      |
-| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| GET       | `/me`                                                                              | Utilisateur, rôle, profil/organisation résumés, entitlements, compteur de notifications non lues |
-| POST      | `/onboarding/role`                                                                 | Finalise le rôle choisi + crée `CandidateProfile` ou `Organization`                              |
-| GET       | `/referentials`                                                                    | Domaines, sous-domaines, pays, villes, langues, enums (avec `ETag`, cache 24 h)                  |
-| GET       | `/skills?query=`                                                                   | Autocomplétion de compétences                                                                    |
-| POST      | `/uploads/presign`                                                                 | URL de téléversement signée (`kind: PHOTO \| CV \| LOGO \| ATTACHMENT \| EVIDENCE`)              |
-| POST      | `/push-tokens` / DELETE `/push-tokens/:token`                                      | Enregistrement du token Expo                                                                     |
-| GET/PATCH | `/notification-preferences`                                                        | Préférences par catégorie et canal                                                               |
-| GET       | `/notifications` · POST `/notifications/read-all` · POST `/notifications/:id/read` | Centre de notifications                                                                          |
-| POST      | `/reports`                                                                         | Signalement (profil, offre, organisation, message)                                               |
-| GET       | `/plans?audience=`                                                                 | Plans actifs et quotas                                                                           |
-| POST      | `/account/deactivate` · POST `/account/delete` · POST `/account/reactivate`        | Gestion du compte                                                                                |
+OpenAPI 3.1 : `GET /api/v1/openapi.json` (et `public/openapi.json` via `pnpm openapi:generate`). Doc Scalar (dev) : `/api/docs`.
+
+| Méthode   | Route                                                                       | Description                                                                                      | operationId                                                    |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| GET       | `/me`                                                                       | Utilisateur, rôle, profil/organisation résumés, entitlements, compteur de notifications non lues | `getMe`                                                        |
+| POST      | `/onboarding/role`                                                          | Finalise le rôle choisi + crée `CandidateProfile` ou `Organization`                              | `completeOnboardingRole`                                       |
+| GET       | `/referentials`                                                             | Domaines, sous-domaines, pays, villes, langues, enums (avec `ETag`, cache 24 h)                  | `getReferentials`                                              |
+| GET       | `/skills?query=`                                                            | Autocomplétion de compétences (trigram, 20 max)                                                  | `searchSkills`                                                 |
+| POST      | `/uploads/presign`                                                          | URL de téléversement signée (`kind: PHOTO \| CV \| LOGO \| ATTACHMENT \| EVIDENCE`)              | `presignUpload`                                                |
+| POST      | `/push-tokens`                                                              | Enregistrement du token Expo                                                                     | `registerPushToken`                                            |
+| DELETE    | `/push-tokens/:token`                                                       | Suppression du token Expo                                                                        | `deletePushToken`                                              |
+| GET/PATCH | `/notification-preferences`                                                 | Préférences par catégorie et canal                                                               | `getNotificationPreferences` / `updateNotificationPreferences` |
+| GET       | `/notifications`                                                            | Centre de notifications (curseur)                                                                | `listNotifications`                                            |
+| POST      | `/notifications/read-all`                                                   | Tout marquer lu                                                                                  | `markAllNotificationsRead`                                     |
+| POST      | `/notifications/:id/read`                                                   | Marquer une notification lue                                                                     | `markNotificationRead`                                         |
+| POST      | `/reports`                                                                  | Signalement (profil, offre, organisation, message) — à venir                                     | —                                                              |
+| GET       | `/plans?audience=`                                                          | Plans actifs et quotas — à venir                                                                 | —                                                              |
+| POST      | `/account/deactivate` · POST `/account/delete` · POST `/account/reactivate` | Gestion du compte — à venir                                                                      | —                                                              |
 
 ## Candidat (`role = CANDIDATE`)
 

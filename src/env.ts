@@ -48,6 +48,8 @@ const serverSchema = z.object({
 
   EXPO_ACCESS_TOKEN: z.string().optional(),
   SENTRY_DSN: z.string().optional(),
+  /** Redis optionnel pour le rate-limit partagé (sinon mémoire processus). */
+  REDIS_URL: z.url().optional(),
 
   PAYMENTS_ENABLED_IOS: boolFromEnv,
   PAYMENTS_ENABLED_ANDROID: boolFromEnv,

@@ -60,3 +60,33 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : script `db:reset` = `prisma migrate reset --force && prisma db seed`.
 - **Raison** : en Prisma 7, `migrations.seed` n'est exécuté que par `prisma db seed` (plus automatiquement après `migrate reset`). Sans cet enchaînement, un reset laisse la base vide.
+
+## 2026-12-05 — Auth : `intendedRole` → `role` via hooks
+
+- **Décision** : le client envoie `intendedRole` à `/sign-up/email` ; un hook `before` refuse `MODERATOR`/`ADMIN`/`SUPER_ADMIN` ; `databaseHooks.user.create.before` écrit `role` (champ `input: false`).
+- **Raison** : Better Auth n'autorise pas l'écriture directe des champs `input: false` depuis le body, tout en laissant le serveur les renseigner.
+
+## 2026-12-05 — Abonnement Découverte à l'onboarding
+
+- **Décision** : à `POST /onboarding/role` recruteur, créer un `Subscription` `ACTIVE` sur `RECRUITER_DISCOVERY` avec `currentPeriodEnd` = now + 100 ans (intervalle plan `NONE`).
+- **Raison** : le plan gratuit n'a pas de période de facturation ; une borne lointaine évite des crons d'expiration inutiles tout en satisfaisant le schéma.
+
+## 2026-12-05 — Rate limit connexion Better Auth
+
+- **Décision** : `/sign-in/email` limité à 5 requêtes / 15 min ; clé Better Auth = IP (l'e-mail est dans le corps mais pas dans la clé native).
+- **Raison** : API Better Auth ne compose pas IP+e-mail nativement ; IP suffit pour V1, raffinement possible via `customStorage` plus tard.
+
+## 2026-12-05 — `defineRoute` enregistre OpenAPI à l'import
+
+- **Décision** : chaque route `/api/v1` passe par `defineRoute`, qui enregistre immédiatement le chemin dans `OpenAPIRegistry` ; `pnpm openapi:generate` et `GET /api/v1/openapi.json` importent `src/server/openapi/routes.ts`.
+- **Raison** : impossible d'avoir une route sans documentation ; le mobile peut générer son client depuis `public/openapi.json` versionné.
+
+## 2026-12-05 — Rate limit API + Redis optionnel
+
+- **Décision** : `rate-limiter-flexible` en mémoire par défaut ; Redis si `REDIS_URL` (service Compose sous profile `redis`).
+- **Raison** : local simple sans dépendance ; multi-instance prêt sans imposer Redis dès le jour 1.
+
+## 2026-12-05 — Confirmation d'upload côté service
+
+- **Décision** : `confirmUpload(key)` est un service (HeadObject + MIME/taille + `%PDF`) ; seule `POST /uploads/presign` est exposée en V1 W03.
+- **Raison** : le CDC liste un seul endpoint presign ; la confirmation sera appelée depuis les flux CV/photo/logo.

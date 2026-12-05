@@ -71,6 +71,20 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
+  # Optionnel : rate-limit API partagé (définir REDIS_URL=redis://localhost:6379)
+  redis:
+    image: redis:7-alpine
+    container_name: afrikvitae-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    profiles: ["redis"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   afrikvitae_pg_data:
   afrikvitae_minio_data:
