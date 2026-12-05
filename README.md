@@ -43,20 +43,20 @@ Mot de passe commun : `Demo2026!` (uniquement si `NODE_ENV !== "production"`).
 
 ## Scripts
 
-| Script                          | Description                              |
-| ------------------------------- | ---------------------------------------- |
-| `pnpm dev`                      | Serveur de développement Next.js         |
-| `pnpm build` / `pnpm start`     | Build production et démarrage            |
-| `pnpm typecheck`                | Vérification TypeScript (`tsc --noEmit`) |
-| `pnpm lint`                     | ESLint                                   |
-| `pnpm format`                   | Prettier (écriture)                      |
-| `pnpm test` / `pnpm test:watch` | Vitest                                   |
-| `pnpm test:e2e`                 | Playwright                               |
-| `pnpm db:migrate`               | Appliquer les migrations Prisma          |
-| `pnpm db:seed`                  | Seed référentiels, plans, settings, démo |
-| `pnpm db:reset`                 | Reset base + migrations                  |
-| `pnpm db:studio`                | Prisma Studio                            |
-| `pnpm openapi:generate`         | Génération OpenAPI (stub W00)            |
+| Script                          | Description                               |
+| ------------------------------- | ----------------------------------------- |
+| `pnpm dev`                      | Serveur de développement Next.js          |
+| `pnpm build` / `pnpm start`     | Build production et démarrage             |
+| `pnpm typecheck`                | Vérification TypeScript (`tsc --noEmit`)  |
+| `pnpm lint`                     | ESLint                                    |
+| `pnpm format`                   | Prettier (écriture)                       |
+| `pnpm test` / `pnpm test:watch` | Vitest                                    |
+| `pnpm test:e2e`                 | Playwright                                |
+| `pnpm db:migrate`               | Appliquer les migrations Prisma           |
+| `pnpm db:seed`                  | Seed référentiels, plans, settings, démo  |
+| `pnpm db:reset`                 | Reset base + migrations + seed (Prisma 7) |
+| `pnpm db:studio`                | Prisma Studio                             |
+| `pnpm openapi:generate`         | Génération OpenAPI (stub W00)             |
 
 ## Documentation
 

@@ -55,3 +55,8 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : comptes démo + mot de passe `Demo2026!` (hash Better Auth scrypt) uniquement si `NODE_ENV !== "production"`.
 - **Raison** : éviter d'exposer des comptes faibles en prod tout en facilitant le parcours maquettes.
+
+## 2026-12-05 — `db:reset` enchaîne le seed (Prisma 7)
+
+- **Décision** : script `db:reset` = `prisma migrate reset --force && prisma db seed`.
+- **Raison** : en Prisma 7, `migrations.seed` n'est exécuté que par `prisma db seed` (plus automatiquement après `migrate reset`). Sans cet enchaînement, un reset laisse la base vide.
