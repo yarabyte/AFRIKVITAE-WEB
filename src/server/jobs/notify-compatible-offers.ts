@@ -3,6 +3,7 @@
  * Appelé en fire-and-forget à la publication ; cron W08 pourra relancer.
  */
 
+import { deepLinkOffers } from "@/lib/deep-link";
 import { prisma } from "@/server/db";
 import { notify } from "@/server/notifications/dispatch";
 import { DEFAULT_MATCHING_WEIGHTS, type MatchingWeights } from "@/server/services/matching.service";
@@ -79,6 +80,7 @@ export async function notifyCompatibleCandidates(offerId: string): Promise<void>
           title: `Offre compatible à ${match.score} %`,
           body: `${offer.title} · ${offer.organization.name}`,
           data: {
+            deepLink: deepLinkOffers(offer.id),
             offerId: offer.id,
             matchScore: match.score,
             matchReasons: match.reasons,

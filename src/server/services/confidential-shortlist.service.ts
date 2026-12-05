@@ -1,3 +1,4 @@
+import { deepLinkContactRequests } from "@/lib/deep-link";
 import type { Viewer } from "@/server/auth/viewer";
 import { prisma } from "@/server/db";
 import { ConflictError, NotFoundError, ValidationError } from "@/server/http/errors";
@@ -76,7 +77,12 @@ export async function proposeConfidentialCandidates(
     await notify(profile.userId, "NEW_CONTACT_REQUEST", {
       title: "Recherche confidentielle",
       body: `Recherche confidentielle · ${offer.organization.name}`,
-      data: { offerId, candidateId, confidential: true },
+      data: {
+        deepLink: deepLinkContactRequests(),
+        offerId,
+        candidateId,
+        confidential: true,
+      },
     });
     created += 1;
   }

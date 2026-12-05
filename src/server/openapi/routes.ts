@@ -66,3 +66,15 @@ import "@/app/api/v1/candidate/applications/[id]/withdraw/route";
 import "@/app/api/v1/offers/[id]/route";
 import "@/app/api/v1/offers/[id]/apply/route";
 import "@/app/api/v1/public/offers/route";
+
+// W07 — mise en relation, messagerie, signalements
+import "@/app/api/v1/recruiter/contact-requests/route";
+import "@/app/api/v1/candidate/contact-requests/route";
+import "@/app/api/v1/candidate/contact-requests/[id]/accept/route";
+import "@/app/api/v1/candidate/contact-requests/[id]/ignore/route";
+import "@/app/api/v1/candidate/contact-requests/[id]/block/route";
+import "@/app/api/v1/conversations/route";
+import "@/app/api/v1/conversations/[id]/messages/route";
+import "@/app/api/v1/conversations/[id]/read/route";
+import "@/app/api/v1/recruiter/applications/[id]/conversation/route";
+import "@/app/api/v1/reports/route";

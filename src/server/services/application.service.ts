@@ -1,6 +1,7 @@
 import type { ApplicationStatus } from "@/generated/prisma/client";
 import type { z } from "zod";
 
+import { deepLinkApplications } from "@/lib/deep-link";
 import type {
   applyOfferBodySchema,
   patchApplicationBodySchema,
@@ -132,7 +133,11 @@ export async function applyToOffer(viewer: Viewer, offerId: string, body: ApplyB
       {
         title: "Nouvelle candidature",
         body: `Une candidature a été reçue pour « ${offer.title} ».`,
-        data: { applicationId: application.id, offerId },
+        data: {
+          deepLink: deepLinkApplications(application.id),
+          applicationId: application.id,
+          offerId,
+        },
       },
       { skipEmail: true },
     );
@@ -141,7 +146,12 @@ export async function applyToOffer(viewer: Viewer, offerId: string, body: ApplyB
   await notify(viewer.user.id, "APPLICATION_STATUS_CHANGED", {
     title: "Candidature envoyée",
     body: `Votre candidature pour « ${offer.title} » a bien été reçue.`,
-    data: { applicationId: application.id, offerId, status: "SUBMITTED" },
+    data: {
+      deepLink: deepLinkApplications(application.id),
+      applicationId: application.id,
+      offerId,
+      status: "SUBMITTED",
+    },
   });
 
   return {
@@ -454,7 +464,12 @@ export async function patchApplication(viewer: Viewer, applicationId: string, bo
     await notify(app.candidate.userId, "APPLICATION_STATUS_CHANGED", {
       title: "Mise à jour de candidature",
       body: `Votre candidature pour « ${app.offer.title} » : ${APPLICATION_STATUS_LABEL_FR[body.status] ?? body.status}.`,
-      data: { applicationId, status: body.status },
+      data: {
+        deepLink: deepLinkApplications(applicationId),
+        applicationId,
+        offerId: app.offerId,
+        status: body.status,
+      },
     });
   }
 

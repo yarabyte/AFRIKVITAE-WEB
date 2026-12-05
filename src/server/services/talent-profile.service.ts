@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import { deepLinkNotifications } from "@/lib/deep-link";
 import type {
   TalentCvResponse,
   TalentProfileResponse,
@@ -46,7 +47,7 @@ async function maybeNotifyAggregatedView(candidateUserId: string): Promise<void>
     {
       title: "Votre profil a été consulté",
       body: "Des recruteurs ont consulté votre fiche aujourd'hui.",
-      data: { aggregated: true },
+      data: { deepLink: deepLinkNotifications(), aggregated: true },
     },
     { skipEmail: true, skipPush: true },
   );

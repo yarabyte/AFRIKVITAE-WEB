@@ -2,6 +2,7 @@
  * Expiration des offres (logique W06 ; déclenchement cron W08).
  */
 
+import { deepLinkOffers } from "@/lib/deep-link";
 import { prisma } from "@/server/db";
 import { notify } from "@/server/notifications/dispatch";
 import { getAppSetting } from "@/server/services/settings";
@@ -40,7 +41,11 @@ export async function warnExpiringOffers(now = new Date()): Promise<number> {
     await notify(ownerId, "COMPATIBLE_OFFER", {
       title: "Offre bientôt expirée",
       body: `« ${offer.title} » expire dans ${warningDays} jours.`,
-      data: { offerId: offer.id, kind: "OFFER_EXPIRING" },
+      data: {
+        deepLink: deepLinkOffers(offer.id),
+        offerId: offer.id,
+        kind: "OFFER_EXPIRING",
+      },
     });
     n += 1;
   }

@@ -17,8 +17,20 @@ const SETTINGS: Array<{ key: string; value: unknown }> = [
   { key: "moderation.candidateMinCompleteness", value: 60 },
   { key: "moderation.offerRequiresReview", value: true },
   { key: "moderation.recruiterMessagingRequiresVerified", value: true },
+  { key: "moderation.autoHideReportThreshold", value: 3 },
   { key: "moderation.forbiddenWords", value: [] },
   { key: "billing.graceDays", value: 3 },
+  { key: "billing.vatRate", value: 0 },
+  {
+    key: "billing.legal",
+    value: {
+      companyName: "Yarabyte SARL — AFRIKVITAE",
+      address: "Douala",
+      city: "Douala",
+      country: "Cameroun",
+      email: "facturation@afrikvitae.com",
+    },
+  },
   { key: "privacy.hardDeleteAfterDays", value: 30 },
   { key: "privacy.inactiveCvRetentionMonths", value: 24 },
   {
