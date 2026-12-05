@@ -34,6 +34,10 @@ const SETTINGS: Array<{ key: string; value: unknown }> = [
     },
   },
   { key: "contactRequest.expiresDays", value: 30 },
+  { key: "offers.defaultDurationDays", value: 30 },
+  { key: "offers.earlyAccessHours", value: 48 },
+  { key: "offers.expireWarningDays", value: 3 },
+  { key: "offers.compatibleMatchMinScore", value: 80 },
 ];
 
 export async function seedSettings(prisma: PrismaClient) {

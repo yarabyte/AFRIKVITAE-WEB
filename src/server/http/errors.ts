@@ -126,7 +126,16 @@ export class QuotaExceededError extends AppError {
 }
 
 export class PlanRequiredError extends AppError {
-  constructor(message?: string, details?: { feature: string }) {
+  constructor(
+    message?: string,
+    details?: {
+      feature: string;
+      alternatives?: string[];
+      quotaKey?: string;
+      limit?: number;
+      used?: number;
+    },
+  ) {
     super("PLAN_REQUIRED", message, details);
     this.name = "PlanRequiredError";
   }

@@ -90,3 +90,38 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : `confirmUpload(key)` est un service (HeadObject + MIME/taille + `%PDF`) ; seule `POST /uploads/presign` est exposée en V1 W03.
 - **Raison** : le CDC liste un seul endpoint presign ; la confirmation sera appelée depuis les flux CV/photo/logo.
+
+## 2026-12-05 — Stats candidat journalières + soft delete
+
+- **Décision** : table `CandidateDailyStat { candidateId, date, appearances, views }` avec upsert SQL ; à la suppression de compte, `searchDocument = NULL` + `status=DELETED` (purge hard en W08).
+- **Raison** : agrégats 30 j pour l'accueil ; retrait immédiat de la recherche plein texte sans attendre le cron.
+
+## 2026-12-05 — Période de quota `YYYY-MM` (Africa/Douala)
+
+- **Décision** : `currentPeriodKey()` dans `src/lib/period.ts` formate le mois calendaire Douala en `YYYY-MM` pour `UsageCounter` et `ProfileView.periodKey`.
+- **Raison** : règles métier §3 — compteurs mensuels fuseau Africa/Douala, pas UTC.
+
+## 2026-12-05 — Niveau FULL = feature `CV_DOWNLOAD`
+
+- **Décision** : la fiche talent est `FULL` si l'organisation a `CV_DOWNLOAD` (plans SME/Pro), sinon `LIMITED`. Une vue consomme `PROFILE_VIEWS_PER_MONTH` même en LIMITED.
+- **Raison** : §4 associe FULL au recruteur premium ; `CV_DOWNLOAD` est le proxy plan déjà seedé.
+
+## 2026-12-05 — Notification agrégée `PROFILE_VIEWED`
+
+- **Décision** : au plus une notification in-app `PROFILE_VIEWED` par jour UTC et par candidat (pas une par vue).
+- **Raison** : W05 exige une agrégation ; e-mail en digest (W08).
+
+## 2026-12-05 — Publication d'offre et quota
+
+- **Décision** : dépassement de `JOB_POSTS_ACTIVE_MAX` → `402 PLAN_REQUIRED` avec `details.alternatives = ["JOB_POST_SINGLE","RECRUITER_SME"]` (pas `QUOTA_EXCEEDED`), pour orienter vers publication unitaire (paiement W08 via `paidByPaymentId`).
+- **Raison** : W06 / maquette paywall publication.
+
+## 2026-12-05 — Diffusion ciblée fire-and-forget
+
+- **Décision** : à la publication `PUBLIC_TARGETED`, `void notifyCompatibleCandidates(offerId)` sans table `JobQueue` ; expiration dans `src/server/jobs/expire-offers.ts` (cron W08).
+- **Raison** : éviter une migration JobQueue pour V1 ; la logique est testable et branchable au cron.
+
+## 2026-12-05 — Early access offres
+
+- **Décision** : AppSetting `offers.earlyAccessHours` (48) ; candidats sans `EARLY_ACCESS_OFFERS` ne voient les offres `earlyAccessPremium` qu'après ce délai.
+- **Raison** : CDC §30 / règles §3.

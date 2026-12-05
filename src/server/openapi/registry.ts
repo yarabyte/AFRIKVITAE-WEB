@@ -95,6 +95,7 @@ export function generateOpenApiDocument() {
     tags: [
       { name: "common", description: "Endpoints transverses" },
       { name: "candidate", description: "Espace candidat" },
+      { name: "account", description: "Gestion du compte" },
       { name: "recruiter", description: "Espace recruteur" },
       { name: "offers", description: "Offres" },
       { name: "messaging", description: "Messagerie" },

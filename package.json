@@ -20,6 +20,7 @@
     "db:studio": "prisma studio",
     "db:generate": "prisma generate",
     "openapi:generate": "tsx src/server/openapi/generate.ts",
+    "bench:search": "tsx scripts/bench-search.ts",
     "email:dev": "email dev --dir src/emails --port 3001",
     "postinstall": "prisma generate",
     "prepare": "husky"

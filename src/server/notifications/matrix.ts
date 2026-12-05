@@ -9,6 +9,7 @@ export type NotificationEventType =
   | "SIGNUP_CONFIRMED"
   | "PROFILE_INCOMPLETE"
   | "PROFILE_STATUS_CHANGED"
+  | "PROFILE_VIEWED"
   | "NEW_CONTACT_REQUEST"
   | "CONTACT_REQUEST_RESPONSE"
   | "NEW_MESSAGE"
@@ -44,6 +45,8 @@ export const NOTIFICATION_MATRIX: Record<NotificationEventType, ChannelConfig> =
   SIGNUP_CONFIRMED: { inApp: true, push: false, email: true, category: "account" },
   PROFILE_INCOMPLETE: { inApp: true, push: true, email: true, category: "profile" },
   PROFILE_STATUS_CHANGED: { inApp: true, push: true, email: true, category: "profile" },
+  /** Agrégé : une notification in-app par jour max (pas une par vue). */
+  PROFILE_VIEWED: { inApp: true, push: false, email: "digest", category: "profile" },
   NEW_CONTACT_REQUEST: { inApp: true, push: true, email: true, category: "contact" },
   CONTACT_REQUEST_RESPONSE: { inApp: true, push: true, email: false, category: "contact" },
   NEW_MESSAGE: { inApp: true, push: true, email: "digest", category: "messaging" },

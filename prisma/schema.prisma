@@ -485,6 +485,7 @@ model CandidateProfile {
   contactRequests   ContactRequest[]
   blocks            Block[]
   confidentialShortlists ConfidentialShortlistEntry[]
+  dailyStats        CandidateDailyStat[]
 
   @@index([primaryDomainId])
   @@index([countryId])
@@ -493,6 +494,22 @@ model CandidateProfile {
   @@index([yearsExperience])
   @@index([isActive, isSearchable, moderationStatus])
   @@index([mobilityScope])
+}
+
+/** Agrégats journaliers de visibilité (vues fiche + apparitions recherche). */
+model CandidateDailyStat {
+  id          String   @id @default(cuid())
+  candidateId String
+  date        DateTime @db.Date
+  appearances Int      @default(0)
+  views       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, date])
+  @@index([candidateId, date])
 }
 
 model CandidateSecondaryDomain {
