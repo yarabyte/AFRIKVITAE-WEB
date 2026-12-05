@@ -162,8 +162,8 @@ export async function deleteObject(key: string): Promise<void> {
   );
 }
 
-/** Utilitaire de test : écrit un objet directement (sans URL pré-signée). */
-export async function putObjectForTests(input: {
+/** Écriture serveur directe (factures PDF, etc.). */
+export async function putObjectBytes(input: {
   key: string;
   body: Buffer;
   contentType: string;
@@ -177,4 +177,13 @@ export async function putObjectForTests(input: {
       ContentType: input.contentType,
     }),
   );
+}
+
+/** Utilitaire de test : écrit un objet directement (sans URL pré-signée). */
+export async function putObjectForTests(input: {
+  key: string;
+  body: Buffer;
+  contentType: string;
+}): Promise<void> {
+  return putObjectBytes(input);
 }

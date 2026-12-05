@@ -12,5 +12,6 @@ export {
   createDownloadUrl,
   createUploadUrl,
   deleteObject,
+  putObjectBytes,
   putObjectForTests,
 } from "./uploads";

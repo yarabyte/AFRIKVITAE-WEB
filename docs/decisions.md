@@ -125,3 +125,13 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : AppSetting `offers.earlyAccessHours` (48) ; candidats sans `EARLY_ACCESS_OFFERS` ne voient les offres `earlyAccessPremium` qu'après ce délai.
 - **Raison** : CDC §30 / règles §3.
+
+## 2026-12-05 — Changement de formule sans prorata
+
+- **Décision** : un changement de plan = nouveau `POST /billing/checkout` ; pas de calcul de prorata en V1. L'ancien abonnement ACTIVE est annulé à l'activation du nouveau.
+- **Raison** : Mobile Money sans prélèvement automatique ; simplicité comptable au lancement.
+
+## 2026-12-05 — Cron job-queue no-op
+
+- **Décision** : le cron `job-queue` reste un no-op ; la diffusion ciblée reste fire-and-forget (décision W06).
+- **Raison** : crontab stable sans table JobQueue tant que le volume le permet.

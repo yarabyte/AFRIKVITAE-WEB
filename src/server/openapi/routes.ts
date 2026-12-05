@@ -78,3 +78,12 @@ import "@/app/api/v1/conversations/[id]/messages/route";
 import "@/app/api/v1/conversations/[id]/read/route";
 import "@/app/api/v1/recruiter/applications/[id]/conversation/route";
 import "@/app/api/v1/reports/route";
+
+// W08 — billing
+import "@/app/api/v1/billing/checkout/route";
+import "@/app/api/v1/billing/payments/route";
+import "@/app/api/v1/billing/payments/[id]/route";
+import "@/app/api/v1/billing/subscription/route";
+import "@/app/api/v1/billing/subscription/cancel/route";
+import "@/app/api/v1/billing/invoices/[id]/pdf/route";
+import "@/app/api/v1/plans/route";
