@@ -19,6 +19,7 @@ export default defineConfig({
             "src/schemas/**/*.{test,spec}.{ts,tsx}",
             "tests/**/*.{test,spec}.{ts,tsx}",
           ],
+          fileParallelism: false,
         },
       },
       {

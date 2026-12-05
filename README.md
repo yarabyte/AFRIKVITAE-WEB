@@ -16,6 +16,7 @@ docker compose -f docker-compose.dev.yml up -d
 pnpm install
 pnpm db:generate
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
@@ -25,22 +26,37 @@ pnpm dev
 - Mailpit UI : [http://localhost:8025](http://localhost:8025)
 - Stockage S3 (Silo) : [http://localhost:9001](http://localhost:9001) (`afrikvitae` / `afrikvitae_secret`)
 
+### Comptes de démo (hors production)
+
+Mot de passe commun : `Demo2026!` (uniquement si `NODE_ENV !== "production"`).
+
+| Rôle                        | E-mail                                         |
+| --------------------------- | ---------------------------------------------- |
+| Super admin                 | `admin@afrikvitae.local`                       |
+| Candidat                    | `jean-paul.kamga@demo.afrikvitae.local`        |
+| Candidat                    | `nadine.tchatchoua@demo.afrikvitae.local`      |
+| Candidat                    | `ibrahim.moussa@demo.afrikvitae.local`         |
+| Recruteur (Sogea PME)       | `rh@sogea-satom.demo.afrikvitae.local`         |
+| Recruteur (Razel)           | `rh@razel.demo.afrikvitae.local`               |
+| Recruteur (AfricSearch Pro) | `consultant@africsearch.demo.afrikvitae.local` |
+| Recruteur Découverte        | `owner@startup.demo.afrikvitae.local`          |
+
 ## Scripts
 
-| Script                          | Description                                        |
-| ------------------------------- | -------------------------------------------------- |
-| `pnpm dev`                      | Serveur de développement Next.js                   |
-| `pnpm build` / `pnpm start`     | Build production et démarrage                      |
-| `pnpm typecheck`                | Vérification TypeScript (`tsc --noEmit`)           |
-| `pnpm lint`                     | ESLint                                             |
-| `pnpm format`                   | Prettier (écriture)                                |
-| `pnpm test` / `pnpm test:watch` | Vitest                                             |
-| `pnpm test:e2e`                 | Playwright                                         |
-| `pnpm db:migrate`               | Appliquer les migrations Prisma                    |
-| `pnpm db:seed`                  | Seed (stub tant que le schéma métier n’existe pas) |
-| `pnpm db:reset`                 | Reset base + migrations                            |
-| `pnpm db:studio`                | Prisma Studio                                      |
-| `pnpm openapi:generate`         | Génération OpenAPI (stub W00)                      |
+| Script                          | Description                              |
+| ------------------------------- | ---------------------------------------- |
+| `pnpm dev`                      | Serveur de développement Next.js         |
+| `pnpm build` / `pnpm start`     | Build production et démarrage            |
+| `pnpm typecheck`                | Vérification TypeScript (`tsc --noEmit`) |
+| `pnpm lint`                     | ESLint                                   |
+| `pnpm format`                   | Prettier (écriture)                      |
+| `pnpm test` / `pnpm test:watch` | Vitest                                   |
+| `pnpm test:e2e`                 | Playwright                               |
+| `pnpm db:migrate`               | Appliquer les migrations Prisma          |
+| `pnpm db:seed`                  | Seed référentiels, plans, settings, démo |
+| `pnpm db:reset`                 | Reset base + migrations                  |
+| `pnpm db:studio`                | Prisma Studio                            |
+| `pnpm openapi:generate`         | Génération OpenAPI (stub W00)            |
 
 ## Documentation
 

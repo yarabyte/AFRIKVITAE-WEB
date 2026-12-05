@@ -25,3 +25,33 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : `pgsty/silo` à la place de `minio/minio` ; création du bucket via `amazon/aws-cli` (plus `minio/mc`).
 - **Raison** : images MinIO CE retirées de Docker Hub / Quay (sept. 2026). Silo reste compatible S3 / variables `MINIO_*`.
+
+## 2026-12-05 — Auth Better Auth : enums Prisma pour `role` / `status`
+
+- **Décision** : tables `user` / `session` / `account` / `verification` générées via CLI Better Auth (`@@map`), puis `role` et `status` typés en enums Prisma (`UserRole`, `UserStatus`) au lieu de `String?`.
+- **Raison** : contraintes métier fortes et requêtes typées ; les `additionalFields` Better Auth restent compatibles (valeurs string identiques).
+
+## 2026-12-05 — `searchDocument` tsvector + `refresh_candidate_search_document`
+
+- **Décision** : colonne `Unsupported("tsvector")` sur `CandidateProfile` ; config `french_unaccent` ; triggers sur profil / compétences / expériences ; fonction SQL `refresh_candidate_search_document(id)` pour les services.
+- **Raison** : poids A/B/C exigés, compétences hors table profil, recherche accent-insensitive (`génie` ↔ `genie`).
+
+## 2026-12-05 — Subscription sujet XOR
+
+- **Décision** : `organizationId` **ou** `candidateUserId` exclusifs via contrainte CHECK SQL `subscription_subject_xor` (pas exprimable en Prisma seul).
+- **Raison** : un abonnement est soit org recruteur, soit candidat — jamais les deux.
+
+## 2026-12-05 — Numéros de facture
+
+- **Décision** : séquence Postgres `invoice_number_seq` + fonction `next_invoice_number()` → format `AV-YYYY-NNNNNN` (fuseau Africa/Douala pour l'année).
+- **Raison** : unicité et format demandés sans logique applicative fragile.
+
+## 2026-12-05 — Relations Payment ↔ Offer
+
+- **Décision** : `Payment.offerId` (paiement pour une offre) et `Offer.paidByPaymentId` (offre soldée par un paiement) en deux relations Prisma distinctes ; `onDelete: Restrict` sur paiements / factures.
+- **Raison** : publication unitaire et abonnement coexistent ; pas de suppression en cascade d'écritures financières.
+
+## 2026-12-05 — Seed démo hors production
+
+- **Décision** : comptes démo + mot de passe `Demo2026!` (hash Better Auth scrypt) uniquement si `NODE_ENV !== "production"`.
+- **Raison** : éviter d'exposer des comptes faibles en prod tout en facilitant le parcours maquettes.
