@@ -5,8 +5,6 @@ import { deepLinkBilling } from "@/lib/deep-link";
 import { formatXAF } from "@/lib/format";
 import { prisma } from "@/server/db";
 
-export const dynamic = "force-dynamic";
-
 export default async function PaymentReturnPage({
   searchParams,
 }: {

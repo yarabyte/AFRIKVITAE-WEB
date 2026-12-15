@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, BriefcaseBusiness, MapPin, UserRound } from "lucide-react";
@@ -81,12 +82,18 @@ export async function PublicLayout({ children }: PublicLayoutProps) {
 
   return (
     <div className="bg-background flex min-h-full flex-1 flex-col">
-      <PublicHeader
-        links={navLinks}
-        signInLabel={tNav("signIn")}
-        signUpLabel={tNav("signUp")}
-        menuLabel={tNav("menu")}
-      />
+      <Suspense
+        fallback={
+          <header className="border-outline-variant/30 bg-surface/85 sticky top-0 z-40 h-16 border-b lg:h-[4.25rem]" />
+        }
+      >
+        <PublicHeader
+          links={navLinks}
+          signInLabel={tNav("signIn")}
+          signUpLabel={tNav("signUp")}
+          menuLabel={tNav("menu")}
+        />
+      </Suspense>
 
       <div className="flex flex-1 flex-col">{children}</div>
 

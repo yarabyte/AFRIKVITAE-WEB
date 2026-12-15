@@ -4,8 +4,6 @@ import { createRequestId, logger } from "@/server/logger";
 import { getPaymentProvider } from "@/server/payments/provider";
 import { fulfillVerifiedPayment } from "@/server/services/billing-fulfillment.service";
 
-export const runtime = "nodejs";
-
 /** Ping GET (CinetPay vérifie la disponibilité). */
 export async function GET() {
   return new NextResponse("OK", { status: 200 });

@@ -4,8 +4,6 @@ import { simulateMockPayment } from "@/app/dev/mock-checkout/[transactionId]/act
 import { env } from "@/env";
 import { prisma } from "@/server/db";
 
-export const dynamic = "force-dynamic";
-
 export default async function MockCheckoutPage({
   params,
 }: {

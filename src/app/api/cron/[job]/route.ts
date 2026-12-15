@@ -13,8 +13,6 @@ import { runSavedSearchAlerts } from "@/server/jobs/saved-search-alerts";
 import { processSubscriptions } from "@/server/jobs/subscriptions";
 import { createRequestId, logger } from "@/server/logger";
 
-export const runtime = "nodejs";
-
 const JOBS = new Set([
   "subscriptions",
   "payments-reconcile",

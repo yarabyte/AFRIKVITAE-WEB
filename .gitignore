@@ -38,6 +38,9 @@ yarn-error.log*
 .env.production.local
 !.env.example
 
+# database dumps (données perso — ne pas committer)
+/backups/
+
 # vercel
 .vercel
 

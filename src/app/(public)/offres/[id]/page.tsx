@@ -8,6 +8,9 @@ import { formatDateDouala } from "@/lib/format";
 import { NotFoundError } from "@/server/http/errors";
 import { getOfferForViewer } from "@/server/services/candidate-offers.service";
 
+/** Route dynamique : validation instantanée reportée (Cache Components). */
+export const instant = false;
+
 type PageProps = {
   params: Promise<{ id: string }>;
 };
