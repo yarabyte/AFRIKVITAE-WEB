@@ -32,7 +32,8 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
   echo "Postgres is reachable."
 
   echo "Applying Prisma migrations…"
-  if ! prisma migrate deploy; then
+  # CLI local (/app/node_modules) pour que prisma.config.ts résolve `prisma/config`
+  if ! ./node_modules/.bin/prisma migrate deploy; then
     echo "ERROR: prisma migrate deploy failed" >&2
     exit 1
   fi
