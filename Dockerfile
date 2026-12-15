@@ -69,6 +69,15 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     RUN_MIGRATIONS=true
 
+# CLI Prisma isolée : prisma.config.ts résout `prisma/config` via NODE_PATH
+ENV NODE_PATH=/opt/prisma-cli/node_modules
+ENV PATH=/opt/prisma-cli/node_modules/.bin:$PATH
+RUN mkdir -p /opt/prisma-cli \
+  && cd /opt/prisma-cli \
+  && npm init -y >/dev/null \
+  && npm install prisma@7.10.1 --omit=dev \
+  && chown -R nextjs:nodejs /opt/prisma-cli
+
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
@@ -76,11 +85,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/docker/entrypoint.sh ./entrypoint.sh
 
-# `prisma migrate deploy` charge /app/prisma.config.ts → doit résoudre `prisma/config`
-# depuis /app/node_modules (pas seulement un binaire global).
-RUN npm install prisma@7.10.1 --no-save --omit=dev \
-  && chmod +x ./entrypoint.sh \
-  && chown -R nextjs:nodejs ./entrypoint.sh ./node_modules/prisma ./node_modules/@prisma ./node_modules/.bin
+RUN chmod +x ./entrypoint.sh && chown nextjs:nodejs ./entrypoint.sh
 
 USER nextjs
 EXPOSE 3000

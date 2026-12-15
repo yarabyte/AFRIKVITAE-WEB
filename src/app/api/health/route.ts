@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/server/db";
@@ -6,7 +7,13 @@ import { checkStorageHealth } from "@/server/storage";
 
 type HealthStatus = "ok" | "error";
 
+/**
+ * Readiness : Postgres + stockage.
+ * `connection()` empêche le prerender au `next build` (pas de DB/S3 pendant l'image Docker).
+ */
 export async function GET() {
+  await connection();
+
   const requestId = createRequestId();
   const log = createRequestLogger(requestId);
 
