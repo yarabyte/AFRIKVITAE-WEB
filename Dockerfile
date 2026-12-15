@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # AFRIKVITAE — image production Next.js (standalone) pour Coolify / VPS
-# Build pack Coolify : Dockerfile · Port exposé : 3000 · Healthcheck : /api/health
+# Build pack Coolify : Dockerfile · Port exposé : 3000 · Healthcheck : /api/health/live
 
 ARG NODE_VERSION=22-alpine
 
@@ -77,8 +77,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
-# prisma.config.ts importe `dotenv/config` — module présent dans le standalone ou reporté ici
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/dotenv ./node_modules/dotenv
 COPY --from=builder --chown=nextjs:nodejs /app/docker/entrypoint.sh ./entrypoint.sh
 
 RUN chmod +x ./entrypoint.sh && chown nextjs:nodejs ./entrypoint.sh
@@ -86,7 +84,8 @@ RUN chmod +x ./entrypoint.sh && chown nextjs:nodejs ./entrypoint.sh
 USER nextjs
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+# Liveness only (process up). Readiness db+storage : GET /api/health
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=5 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 CMD ["./entrypoint.sh"]

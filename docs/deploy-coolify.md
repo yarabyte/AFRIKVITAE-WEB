@@ -31,9 +31,12 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 2. **Build pack** : `Dockerfile` (fichier à la racine)
 3. **Ports Exposes** : `3000`
 4. **Domain** : ex. `https://afrikvitae.com` (proxy TLS Coolify)
-5. Healthcheck (si non repris du Dockerfile) : `GET /api/health` → HTTP 200
+5. Healthcheck Coolify : **`GET /api/health/live`** (HTTP 200 = process up).  
+   Ne pas utiliser `/api/health` comme healthcheck de déploiement : il exige Postgres **et** S3, et renvoie 503 si le stockage n’est pas prêt → Coolify marque le conteneur _unhealthy_.
 
-Le conteneur écoute sur `0.0.0.0:3000` (`HOSTNAME` / `PORT` dans le Dockerfile). Au démarrage, `docker/entrypoint.sh` lance `prisma migrate deploy` puis `node server.js` (désactiver avec `RUN_MIGRATIONS=false` si les migrations sont un job séparé).
+Le conteneur écoute sur `0.0.0.0:3000` (`HOSTNAME` / `PORT` dans le Dockerfile). Au démarrage, `docker/entrypoint.sh` attend Postgres, lance `prisma migrate deploy`, puis `node server.js` (désactiver avec `RUN_MIGRATIONS=false` si les migrations sont un job séparé).
+
+Après déploiement, vérifier le readiness complet : `GET /api/health` → `{ "status": "ok", "db": "ok", "storage": "ok" }`.
 
 ## Variables d’environnement
 
@@ -103,10 +106,11 @@ curl -fsS -X POST "https://afrikvitae.com/api/cron/<job>" \
 
 ## Dépannage rapide
 
-| Symptôme                | Piste                                                       |
-| ----------------------- | ----------------------------------------------------------- |
-| 502 Coolify             | Port ≠ 3000, ou process pas sur `0.0.0.0`                   |
-| Build OK, crash au boot | Variable manquante (`src/env.ts`) — lire les logs conteneur |
-| Health 503 `db`         | `DATABASE_URL` / réseau Coolify vers Postgres               |
-| Health 503 `storage`    | `S3_*` / bucket inexistant                                  |
-| Migrations échouent     | Droits DDL sur la DB ; `RUN_MIGRATIONS=true`                |
+| Symptôme                                                              | Piste                                                                                             |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 502 Coolify                                                           | Port ≠ 3000, ou process pas sur `0.0.0.0`                                                         |
+| Build OK, crash au boot                                               | Variable manquante (`src/env.ts`) — lire les logs conteneur                                       |
+| Conteneur _unhealthy_, logs « Applying Prisma migrations… » en boucle | `DATABASE_URL` injoignable, ou healthcheck encore sur `/api/health` → passer à `/api/health/live` |
+| Health 503 `db`                                                       | `DATABASE_URL` / réseau Coolify vers Postgres                                                     |
+| Health 503 `storage`                                                  | `S3_*` / bucket inexistant                                                                        |
+| Migrations échouent                                                   | Droits DDL ; extensions `unaccent`/`pg_trgm` ; ou dump SQL sans table `_prisma_migrations`        |
