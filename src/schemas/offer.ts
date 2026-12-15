@@ -131,16 +131,22 @@ export const recruiterOfferListItemSchema = z.object({
   ]),
   applicationsCount: z.number().int(),
   highMatchCount: z.number().int(),
+  confidentialShortlistCount: z.number().int(),
+  cityNameFr: z.string().nullable(),
   expiresAt: z.string().nullable(),
   expiresInDays: z.number().int().nullable(),
   publishedAt: z.string().nullable(),
   opportunityType: opportunityTypeSchema,
 });
 
+export type RecruiterOfferListItem = z.infer<typeof recruiterOfferListItemSchema>;
+
 export const recruiterOffersListResponseSchema = z.object({
   items: z.array(recruiterOfferListItemSchema),
   nextCursor: z.string().nullable(),
 });
+
+export type RecruiterOffersListResponse = z.infer<typeof recruiterOffersListResponseSchema>;
 
 export const recruiterOffersQuerySchema = z.object({
   status: offerStatusSchema.optional(),
@@ -214,6 +220,7 @@ export const candidateOffersQuerySchema = z.object({
 export const candidateOffersListResponseSchema = z.object({
   items: z.array(candidateOfferCardSchema),
   nextCursor: z.string().nullable(),
+  total: z.number().int(),
 });
 
 export const applyOfferBodySchema = z.object({
@@ -241,6 +248,9 @@ export const candidateApplicationListItemSchema = z.object({
   offerId: z.string(),
   offerTitle: z.string(),
   organizationName: z.string(),
+  domainNameFr: z.string().nullable(),
+  cityNameFr: z.string().nullable(),
+  opportunityType: opportunityTypeSchema,
   status: applicationStatusSchema,
   statusLabelFr: z.string(),
   matchScore: z.number().int().nullable(),

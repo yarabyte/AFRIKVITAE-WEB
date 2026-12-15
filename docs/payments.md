@@ -69,7 +69,7 @@ avec `CINETPAY_SECRET_KEY`. Ne jamais activer sur le corps reçu : toujours `pay
 
 1. Compte CinetPay sandbox / production + clés dans `.env`, `CINETPAY_MODE=live`
 2. Exposer le webhook : `cloudflared tunnel --url http://localhost:3000` (ou ngrok) → mettre `APP_URL` sur l’URL publique
-3. Checkout `TALENT_PREMIUM_MONTHLY` (2 500 XAF) ou montant de test CinetPay
+3. Checkout `TALENT_PREMIUM_MONTHLY` (5 000 XAF) ou montant de test CinetPay
 4. Payer en Mobile Money de test ; vérifier IPN, `Payment SUCCEEDED`, facture `AV-YYYY-…`, entitlements
 5. Rejouer l’IPN : une seule activation / facture
 

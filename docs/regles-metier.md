@@ -21,15 +21,15 @@ Les droits recruteur (gratuit / premium) ne sont **pas** des rôles : ce sont de
 
 Montants en XAF (FCFA). Les montants CinetPay en XAF doivent être des multiples de 5.
 
-| Code                     | Audience  | Prix    | Période           | Repris de                            |
-| ------------------------ | --------- | ------- | ----------------- | ------------------------------------ |
-| `RECRUITER_DISCOVERY`    | Recruteur | 0       | —                 | CDC §34 « Recruteur Découverte »     |
-| `RECRUITER_SME`          | Recruteur | 45 000  | mois              | Maquette 06 « Recruteur PME »        |
-| `RECRUITER_PRO`          | Recruteur | 150 000 | mois              | Maquette 06 « Recruteur Pro »        |
-| `JOB_POST_SINGLE`        | Recruteur | 20 000  | unique, par offre | Maquette 17 « Publication unitaire » |
-| `CANDIDATE_FREE`         | Candidat  | 0       | —                 | CDC §29                              |
-| `TALENT_PREMIUM_MONTHLY` | Candidat  | 2 500   | mois              | Maquette 06                          |
-| `TALENT_PREMIUM_YEARLY`  | Candidat  | 25 000  | an                | CDC §34 (fourchette 20–30 k)         |
+| Code                     | Audience  | Prix    | Période                | Repris de                            |
+| ------------------------ | --------- | ------- | ---------------------- | ------------------------------------ |
+| `RECRUITER_DISCOVERY`    | Recruteur | 0       | —                      | CDC §34 « Recruteur Découverte »     |
+| `RECRUITER_SME`          | Recruteur | 45 000  | mois                   | Maquette 06 « Recruteur PME »        |
+| `RECRUITER_PRO`          | Recruteur | 150 000 | mois                   | Maquette 06 « Recruteur Pro »        |
+| `JOB_POST_SINGLE`        | Recruteur | 20 000  | unique, par offre      | Maquette 17 « Publication unitaire » |
+| `CANDIDATE_FREE`         | Candidat  | 0       | —                      | CDC §29                              |
+| `TALENT_PREMIUM_MONTHLY` | Candidat  | 5 000   | mois (1er mois offert) | Offre commerciale landing            |
+| `TALENT_PREMIUM_YEARLY`  | Candidat  | 25 000  | an                     | CDC §34 (fourchette 20–30 k)         |
 
 ## 3. Quotas et fonctionnalités par plan (clés `PlanQuota`)
 
@@ -60,7 +60,8 @@ Candidat :
 
 | Clé                                                         | CANDIDATE_FREE                      | TALENT_PREMIUM          |
 | ----------------------------------------------------------- | ----------------------------------- | ----------------------- |
-| `APPLY_TO_OFFERS`                                           | 1                                   | 1                       |
+| `BROWSE_OFFERS` (consultation des offres publiques)         | 1                                   | 1                       |
+| `APPLY_TO_OFFERS`                                           | 0                                   | 1                       |
 | `VISIBILITY_STATS` (apparitions recherche, détail des vues) | 0 (seul le total des vues sur 30 j) | 1                       |
 | `INSTANT_ALERTS`                                            | 0 (récap quotidien)                 | 1                       |
 | `PROFILE_DIAGNOSIS`                                         | 0                                   | 1                       |

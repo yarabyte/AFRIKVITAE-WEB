@@ -195,6 +195,8 @@ export const organizationResponseSchema = z.object({
   memberRole: z.enum(["OWNER", "MEMBER"]),
 });
 
+export type OrganizationResponse = z.infer<typeof organizationResponseSchema>;
+
 export const updateOrganizationBodySchema = z
   .object({
     name: z.string().trim().min(1).max(160).optional(),

@@ -232,13 +232,14 @@ export const auth = betterAuth({
       allowedAttempts: 5,
       sendVerificationOnSignUp: true,
       overrideDefaultEmailVerification: true,
-      // Renvoi OTP : 1 envoi / 45 s (maquette 07)
+      // Fenêtre partagée par Better Auth sur tous les endpoints OTP (send + verify).
+      // Le compte à rebours « Renvoyer (45 s) » reste appliqué côté UI web (W10).
       rateLimit: {
-        window: 45,
-        max: 1,
+        window: 60,
+        max: 5,
       },
       async sendVerificationOTP({ email, otp, type }) {
-        // Await en test pour capturer l'OTP ; en prod le coût SMTP reste acceptable
+        // Await en test pour capturer l'OTP ; en prod le coût Resend/SMTP reste acceptable
         // (Better Auth recommande de ne pas bloquer — acceptable pour V1 / Mailpit).
         if (type === "forget-password") {
           await sendResetPasswordOtpEmail(email, otp);

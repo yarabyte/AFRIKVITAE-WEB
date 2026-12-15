@@ -165,6 +165,7 @@ export async function listCandidateContactRequests(viewer: Viewer, query: ListQu
       messageExcerpt: excerpt(r.message),
       isConfidential: r.isConfidential,
       confidentialBadgeFr: r.isConfidential ? "Recherche confidentielle" : null,
+      organizationId: r.organizationId,
       organizationName: r.organization.name,
       organizationCityNameFr: r.organization.city?.nameFr ?? null,
       offerTitle: r.offer?.title ?? null,

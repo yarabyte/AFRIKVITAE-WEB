@@ -11,6 +11,14 @@ function splitDisplayName(name: string): { firstName: string; lastName: string }
   return { firstName: first, lastName: parts.slice(1).join(" ") };
 }
 
+function normalizeWebsite(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 /** Abonnement gratuit Découverte : période longue (intervalle plan = NONE). */
 function discoveryPeriod() {
   const start = new Date();
@@ -119,6 +127,48 @@ async function onboardRecruiter(viewer: Viewer, input: OnboardingRoleBody) {
       },
     );
   }
+
+  if (input.sectorDomainId) {
+    const sector = await prisma.domain.findFirst({
+      where: { id: input.sectorDomainId, isActive: true },
+      select: { id: true },
+    });
+    if (!sector) {
+      throw new AppError("VALIDATION_ERROR", "Secteur d'activité introuvable.", {
+        fieldErrors: { sectorDomainId: ["Secteur d'activité introuvable."] },
+      });
+    }
+  }
+
+  if (input.countryId) {
+    const country = await prisma.country.findFirst({
+      where: { id: input.countryId },
+      select: { id: true },
+    });
+    if (!country) {
+      throw new AppError("VALIDATION_ERROR", "Pays introuvable.", {
+        fieldErrors: { countryId: ["Pays introuvable."] },
+      });
+    }
+  }
+
+  if (input.cityId) {
+    const city = await prisma.city.findFirst({
+      where: {
+        id: input.cityId,
+        ...(input.countryId ? { countryId: input.countryId } : {}),
+      },
+      select: { id: true },
+    });
+    if (!city) {
+      throw new AppError("VALIDATION_ERROR", "Ville introuvable.", {
+        fieldErrors: { cityId: ["Ville introuvable."] },
+      });
+    }
+  }
+
+  const website = normalizeWebsite(input.website);
+  const emailDomain = viewer.user.email.split("@")[1]?.toLowerCase() ?? null;
   const { start, end } = discoveryPeriod();
 
   const result = await prisma.$transaction(async (tx) => {
@@ -130,6 +180,11 @@ async function onboardRecruiter(viewer: Viewer, input: OnboardingRoleBody) {
     const organization = await tx.organization.create({
       data: {
         name: orgName,
+        sectorDomainId: input.sectorDomainId ?? null,
+        countryId: input.countryId ?? null,
+        cityId: input.cityId ?? null,
+        website: website ?? null,
+        professionalEmailDomain: emailDomain,
         members: {
           create: {
             userId: viewer.user.id,

@@ -1,0 +1,47 @@
+# Dependencies & build
+node_modules
+.next
+out
+build
+coverage
+test-results
+playwright-report
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Git / IDE
+.git
+.github
+.husky
+.cursor
+.idea
+.vscode
+*.md
+!README.md
+
+# Tests & tools (not needed in image)
+tests
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+playwright.config.ts
+vitest.config.mts
+eslint.config.mjs
+.commitlintrc.*
+prettier.config.*
+.prettierrc*
+design
+docs
+agent-transcripts
+
+# Misc
+.DS_Store
+*.pem
+*.log
+Dockerfile*
+docker-compose*.yml
+!docker/postgres/init-extensions.sh

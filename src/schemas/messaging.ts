@@ -25,6 +25,7 @@ export const candidateContactRequestItemSchema = z.object({
   messageExcerpt: z.string(),
   isConfidential: z.boolean(),
   confidentialBadgeFr: z.string().nullable(),
+  organizationId: z.string(),
   organizationName: z.string(),
   organizationCityNameFr: z.string().nullable(),
   offerTitle: z.string().nullable(),

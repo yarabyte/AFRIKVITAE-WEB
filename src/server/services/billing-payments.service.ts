@@ -84,7 +84,7 @@ export async function listPayments(viewer: Viewer, query: { cursor?: string; lim
     take: limit + 1,
     include: {
       plan: { select: { nameFr: true } },
-      invoice: { select: { number: true } },
+      invoice: { select: { id: true, number: true } },
     },
   });
 
@@ -99,6 +99,7 @@ export async function listPayments(viewer: Viewer, query: { cursor?: string; lim
         labelFr: p.plan.nameFr,
         monthLabelFr: formatDateDouala(when, { month: "long", year: "numeric" }),
         meansFr: meansFr(p.channel, p.operator),
+        invoiceId: p.invoice?.id ?? null,
         invoiceNumber: p.invoice?.number ?? null,
         amount: p.amount,
         currency: p.currency,

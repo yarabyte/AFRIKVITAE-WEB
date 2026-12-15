@@ -6,6 +6,7 @@ import { prisma } from "@/server/db";
 import { logger } from "@/server/logger";
 import { notify } from "@/server/notifications/dispatch";
 import { getPaymentProvider } from "@/server/payments/provider";
+import { incrementPromoRedemption } from "@/server/services/admin-plans.service";
 import { audit } from "@/server/services/audit";
 import { createInvoiceForPayment } from "@/server/services/billing-invoice.service";
 
@@ -244,6 +245,19 @@ export async function fulfillVerifiedPayment(
   }
 
   if (result.status === "SUCCEEDED" && result.applied && result.paymentId && result.payerUserId) {
+    const paid = await prisma.payment.findUnique({
+      where: { id: result.paymentId },
+      select: { providerPayload: true },
+    });
+    const payload =
+      paid?.providerPayload && typeof paid.providerPayload === "object"
+        ? (paid.providerPayload as Record<string, unknown>)
+        : {};
+    const promoId = typeof payload.promoId === "string" ? payload.promoId : null;
+    if (promoId) {
+      await incrementPromoRedemption(promoId);
+    }
+
     await createInvoiceForPayment(result.paymentId);
 
     await notify(result.payerUserId, "SUBSCRIPTION_RENEWED", {

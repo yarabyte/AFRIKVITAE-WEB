@@ -87,3 +87,19 @@ import "@/app/api/v1/billing/subscription/route";
 import "@/app/api/v1/billing/subscription/cancel/route";
 import "@/app/api/v1/billing/invoices/[id]/pdf/route";
 import "@/app/api/v1/plans/route";
+
+// W13 — admin dashboard + users / candidates / organizations
+import "@/app/api/v1/admin/stats/route";
+import "@/app/api/v1/admin/users/route";
+import "@/app/api/v1/admin/users/export/route";
+import "@/app/api/v1/admin/users/[id]/route";
+import "@/app/api/v1/admin/candidates/route";
+import "@/app/api/v1/admin/candidates/export/route";
+import "@/app/api/v1/admin/candidates/[id]/route";
+import "@/app/api/v1/admin/candidates/[id]/cv/route";
+import "@/app/api/v1/admin/organizations/route";
+import "@/app/api/v1/admin/organizations/export/route";
+import "@/app/api/v1/admin/organizations/[id]/route";
+import "@/app/api/v1/admin/offers/route";
+import "@/app/api/v1/admin/offers/export/route";
+import "@/app/api/v1/admin/offers/[id]/route";

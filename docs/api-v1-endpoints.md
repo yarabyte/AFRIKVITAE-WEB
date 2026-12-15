@@ -34,22 +34,22 @@ Mobile : jeton Bearer via en-tête de réponse `set-auth-token` (plugin `bearer`
 
 OpenAPI 3.1 : `GET /api/v1/openapi.json` (et `public/openapi.json` via `pnpm openapi:generate`). Doc Scalar (dev) : `/api/docs`.
 
-| Méthode   | Route                                                                       | Description                                                                                      | operationId                                                    |
-| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| GET       | `/me`                                                                       | Utilisateur, rôle, profil/organisation résumés, entitlements, compteur de notifications non lues | `getMe`                                                        |
-| POST      | `/onboarding/role`                                                          | Finalise le rôle choisi + crée `CandidateProfile` ou `Organization`                              | `completeOnboardingRole`                                       |
-| GET       | `/referentials`                                                             | Domaines, sous-domaines, pays, villes, langues, enums (avec `ETag`, cache 24 h)                  | `getReferentials`                                              |
-| GET       | `/skills?query=`                                                            | Autocomplétion de compétences (trigram, 20 max)                                                  | `searchSkills`                                                 |
-| POST      | `/uploads/presign`                                                          | URL de téléversement signée (`kind: PHOTO \| CV \| LOGO \| ATTACHMENT \| EVIDENCE`)              | `presignUpload`                                                |
-| POST      | `/push-tokens`                                                              | Enregistrement du token Expo                                                                     | `registerPushToken`                                            |
-| DELETE    | `/push-tokens/:token`                                                       | Suppression du token Expo                                                                        | `deletePushToken`                                              |
-| GET/PATCH | `/notification-preferences`                                                 | Préférences par catégorie et canal                                                               | `getNotificationPreferences` / `updateNotificationPreferences` |
-| GET       | `/notifications`                                                            | Centre de notifications (curseur)                                                                | `listNotifications`                                            |
-| POST      | `/notifications/read-all`                                                   | Tout marquer lu                                                                                  | `markAllNotificationsRead`                                     |
-| POST      | `/notifications/:id/read`                                                   | Marquer une notification lue                                                                     | `markNotificationRead`                                         |
-| POST      | `/reports`                                                                  | Signalement (profil, offre, organisation, message)                                               | `createReport`                                                 |
-| GET       | `/plans?audience=`                                                          | Plans actifs, prix, avantages                                                                    | `listPlans`                                                    |
-| POST      | `/account/deactivate` · POST `/account/delete` · POST `/account/reactivate` | Désactiver / supprimer (mdp ou OTP) / réactiver                                                  | `deactivateAccount` / `deleteAccount` / `reactivateAccount`    |
+| Méthode   | Route                                                                       | Description                                                                                                             | operationId                                                    |
+| --------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| GET       | `/me`                                                                       | Utilisateur, rôle, profil/organisation résumés, entitlements, compteur de notifications non lues                        | `getMe`                                                        |
+| POST      | `/onboarding/role`                                                          | Finalise le rôle + crée profil/organisation (`sectorDomainId`/`countryId`/`cityId`/`website` optionnels pour recruteur) | `completeOnboardingRole`                                       |
+| GET       | `/referentials`                                                             | Domaines, sous-domaines, pays, villes, langues, enums (avec `ETag`, cache 24 h)                                         | `getReferentials`                                              |
+| GET       | `/skills?query=`                                                            | Autocomplétion de compétences (trigram, 20 max)                                                                         | `searchSkills`                                                 |
+| POST      | `/uploads/presign`                                                          | URL de téléversement signée (`kind: PHOTO \| CV \| LOGO \| ATTACHMENT \| EVIDENCE`)                                     | `presignUpload`                                                |
+| POST      | `/push-tokens`                                                              | Enregistrement du token Expo                                                                                            | `registerPushToken`                                            |
+| DELETE    | `/push-tokens/:token`                                                       | Suppression du token Expo                                                                                               | `deletePushToken`                                              |
+| GET/PATCH | `/notification-preferences`                                                 | Préférences par catégorie et canal                                                                                      | `getNotificationPreferences` / `updateNotificationPreferences` |
+| GET       | `/notifications`                                                            | Centre de notifications (curseur)                                                                                       | `listNotifications`                                            |
+| POST      | `/notifications/read-all`                                                   | Tout marquer lu                                                                                                         | `markAllNotificationsRead`                                     |
+| POST      | `/notifications/:id/read`                                                   | Marquer une notification lue                                                                                            | `markNotificationRead`                                         |
+| POST      | `/reports`                                                                  | Signalement (profil, offre, organisation, message)                                                                      | `createReport`                                                 |
+| GET       | `/plans?audience=`                                                          | Plans actifs, prix, avantages                                                                                           | `listPlans`                                                    |
+| POST      | `/account/deactivate` · POST `/account/delete` · POST `/account/reactivate` | Désactiver / supprimer (mdp ou OTP) / réactiver                                                                         | `deactivateAccount` / `deleteAccount` / `reactivateAccount`    |
 
 ## Candidat (`role = CANDIDATE`)
 
@@ -66,12 +66,12 @@ OpenAPI 3.1 : `GET /api/v1/openapi.json` (et `public/openapi.json` via `pnpm ope
 | GET                   | `/candidate/cv/download`                                                                                    | URL signée de son propre CV                                            | 03     |
 | GET/PATCH             | `/candidate/visibility`                                                                                     | `isActive`, `isSearchable`, `hideExactCity`, `cvVisibility`            | 10     |
 | GET                   | `/candidate/stats`                                                                                          | Vues, apparitions (détail si Talent Premium)                           | 02     |
-| GET                   | `/candidate/offers?tab=targeted`                                                                            | Offres ciblées avec `matchScore`, `matchReasons`                       | 02, 08 |
+| GET                   | `/candidate/offers?tab=targeted`                                                                            | Offres ciblées avec `matchScore`, `matchReasons`, `total`              | 02, 08 |
 | GET                   | `/offers/:id`                                                                                               | Détail d'une offre (selon diffusion ; auth optionnelle)                | 08     |
 | POST                  | `/offers/:id/apply`                                                                                         | Candidater (CV courant + message + pièces)                             | 08     |
-| GET                   | `/candidate/applications` · GET `/candidate/applications/:id` · POST `/candidate/applications/:id/withdraw` | Suivi (sans `recruiterNote`)                                           | 08     |
+| GET                   | `/candidate/applications` · GET `/candidate/applications/:id` · POST `/candidate/applications/:id/withdraw` | Suivi (sans `recruiterNote`) ; liste enrichie domaine/ville/type       | 08     |
 | GET                   | `/public/offers`                                                                                            | Catalogue public `PUBLIC_TARGETED` (landing / SEO)                     | —      |
-| GET                   | `/candidate/contact-requests` · POST `/candidate/contact-requests/:id/{accept\|ignore\|block}`              | Sollicitations                                                         | 09     |
+| GET                   | `/candidate/contact-requests` · POST `/candidate/contact-requests/:id/{accept\|ignore\|block}`              | Sollicitations (+ `organizationId` pour signalement)                   | 09     |
 | GET/POST              | `/candidate/verification-requests`                                                                          | Demande de badge (P1)                                                  | 03     |
 
 ## Recruteur (`role = RECRUITER`)
@@ -88,7 +88,7 @@ OpenAPI 3.1 : `GET /api/v1/openapi.json` (et `public/openapi.json` via `pnpm ope
 | POST            | `/recruiter/contact-requests`                           | Initier un contact sécurisé (candidat, message, offre liée optionnelle)                                                                                                                                                 | 05, 16 |
 | POST            | `/recruiter/applications/:id/conversation`              | Ouvrir une conversation depuis une candidature (sans sollicitation)                                                                                                                                                     | 12     |
 | GET/POST        | `/recruiter/saved-searches` · DELETE `/:id`             | Alertes de recherche (Pro, `SAVED_SEARCH_ALERTS`) ; exécution cron en W08                                                                                                                                               | 18     |
-| GET/POST        | `/recruiter/offers` · GET/PATCH `/recruiter/offers/:id` | Offres (brouillon, publication)                                                                                                                                                                                         | 11, 12 |
+| GET/POST        | `/recruiter/offers` · GET/PATCH `/recruiter/offers/:id` | Offres (brouillon, publication) ; liste : `cityNameFr`, `confidentialShortlistCount`, compteurs candidatures / high match                                                                                               | 11, 12 |
 | POST            | `/recruiter/offers/:id/{publish\|suspend\|close}`       | Cycle de vie                                                                                                                                                                                                            | 12     |
 | GET             | `/recruiter/offers/:id/applications?status=&minScore=`  | Candidatures filtrées                                                                                                                                                                                                   | 12     |
 | PATCH           | `/recruiter/applications/:id`                           | Changer le statut (+ note interne)                                                                                                                                                                                      | 12     |
@@ -108,16 +108,33 @@ Temps réel V1 : polling (TanStack Query, 10 s sur l'écran ouvert, 60 s sur la 
 
 ## Paiement et facturation
 
-| Méthode | Route                                                 | Description                                                                                                  | Écran |
-| ------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----- |
-| POST    | `/billing/checkout`                                   | `{ planCode, channel: MOBILE_MONEY \| CARD, phone?, offerId? }` → `{ paymentId, paymentUrl, transactionId }` | 06    |
-| GET     | `/billing/payments/:id`                               | Statut (polling au retour du checkout)                                                                       | 06    |
-| GET     | `/billing/subscription`                               | Abonnement courant (organisation ou candidat)                                                                | 17    |
-| POST    | `/billing/subscription/cancel`                        | Résiliation à l'échéance                                                                                     | 17    |
-| GET     | `/billing/payments` · GET `/billing/invoices/:id/pdf` | Historique et factures                                                                                       | 17    |
-| POST    | `/webhooks/cinetpay`                                  | Notification CinetPay (hors `/api/v1`, HMAC + verify)                                                        | —     |
-| POST    | `/api/cron/:job`                                      | Tâches planifiées (`CRON_SECRET`) — voir `docs/crons.md`                                                     | —     |
+| Méthode | Route                                                 | Description                                                                                                              | Écran |
+| ------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| POST    | `/billing/checkout`                                   | `{ planCode, channel: MOBILE_MONEY \| CARD, phone?, offerId?, promoCode? }` → `{ paymentId, paymentUrl, transactionId }` | 06    |
+| GET     | `/billing/payments/:id`                               | Statut (polling au retour du checkout)                                                                                   | 06    |
+| GET     | `/billing/subscription`                               | Abonnement courant (organisation ou candidat)                                                                            | 17    |
+| POST    | `/billing/subscription/cancel`                        | Résiliation à l'échéance                                                                                                 | 17    |
+| GET     | `/billing/payments` · GET `/billing/invoices/:id/pdf` | Historique (`invoiceId`) et factures PDF                                                                                 | 17    |
+| POST    | `/webhooks/cinetpay`                                  | Notification CinetPay (hors `/api/v1`, HMAC + verify)                                                                    | —     |
+| POST    | `/api/cron/:job`                                      | Tâches planifiées (`CRON_SECRET`) — voir `docs/crons.md`                                                                 | —     |
 
 ## Admin (`/api/v1/admin/*`, rôles MODERATOR+)
 
-Utilisé par le back-office Next.js (Server Actions ou appels internes) ; même contrôle de rôle que l'API publique. Ressources : `stats`, `users`, `candidates`, `organizations`, `moderation/profiles`, `moderation/offers`, `reports`, `verification-requests`, `referentials/*`, `plans`, `subscriptions`, `payments`, `notifications/broadcast`, `settings`, `audit-logs`, `exports`.
+Utilisé par le back-office Next.js (Server Components / services partagés ou appels HTTP) ; même contrôle de rôle que l'API publique. Ressources : `stats`, `users`, `candidates`, `organizations`, `moderation/profiles`, `moderation/offers`, `reports`, `verification-requests`, `referentials/*`, `plans`, `subscriptions`, `payments`, `notifications/broadcast`, `settings`, `audit-logs`, `exports`.
+
+| Méthode | Route                         | Description                                                                                 | operationId                |
+| ------- | ----------------------------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| GET     | `/admin/stats`                | KPI dashboard (`preset=7d\|30d\|90d\|custom` + `from`/`to`) ; revenus omis pour `MODERATOR` | `getAdminStats`            |
+| GET     | `/admin/users`                | Liste utilisateurs (offset `page`/`limit`, filtres rôle/statut/date, recherche)             | `listAdminUsers`           |
+| GET     | `/admin/users/export`         | Export CSV UTF-8 BOM (audité)                                                               | `exportAdminUsers`         |
+| GET     | `/admin/users/{id}`           | Fiche utilisateur (sessions, notifications, audit lié)                                      | `getAdminUser`             |
+| GET     | `/admin/candidates`           | Liste candidats (modération, complétude, badges)                                            | `listAdminCandidates`      |
+| GET     | `/admin/candidates/export`    | Export CSV candidats                                                                        | `exportAdminCandidates`    |
+| GET     | `/admin/candidates/{id}`      | Fiche candidat (profil, candidatures, sollicitations, signalements)                         | `getAdminCandidate`        |
+| GET     | `/admin/candidates/{id}/cv`   | URL signée CV + audit `CV_DOWNLOADED`                                                       | `getAdminCandidateCv`      |
+| GET     | `/admin/organizations`        | Liste organisations (vérification, plan, membres, offres)                                   | `listAdminOrganizations`   |
+| GET     | `/admin/organizations/export` | Export CSV organisations                                                                    | `exportAdminOrganizations` |
+| GET     | `/admin/organizations/{id}`   | Fiche organisation (membres, abo, quotas, paiements, offres, signalements)                  | `getAdminOrganization`     |
+| GET     | `/admin/offers`               | Liste offres (statut, recherche, pagination offset)                                         | `listAdminOffers`          |
+| GET     | `/admin/offers/export`        | Export CSV offres                                                                           | `exportAdminOffers`        |
+| GET     | `/admin/offers/{id}`          | Fiche offre (détail, candidatures)                                                          | `getAdminOffer`            |

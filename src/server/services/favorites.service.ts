@@ -123,3 +123,38 @@ export async function removeFavorite(viewer: Viewer, candidateId: string, listNa
   await prisma.favorite.delete({ where: { id: existing.id } });
   return { deleted: true as const };
 }
+
+/** Ids favoris parmi une liste de candidats (pour étoiles sur les cartes recherche). */
+export async function listFavoriteCandidateIds(
+  viewer: Viewer,
+  candidateIds: string[],
+): Promise<string[]> {
+  if (candidateIds.length === 0) return [];
+  const organizationId = requireOrganizationId(viewer);
+  const rows = await prisma.favorite.findMany({
+    where: { organizationId, candidateId: { in: candidateIds } },
+    select: { candidateId: true },
+  });
+  return rows.map((r) => r.candidateId);
+}
+
+export async function listFavoriteListNames(viewer: Viewer): Promise<string[]> {
+  const organizationId = requireOrganizationId(viewer);
+  const rows = await prisma.favorite.findMany({
+    where: { organizationId },
+    distinct: ["listName"],
+    select: { listName: true },
+    orderBy: { listName: "asc" },
+  });
+  return rows.map((r) => r.listName);
+}
+
+export async function countFavorites(viewer: Viewer, listName?: string): Promise<number> {
+  const organizationId = requireOrganizationId(viewer);
+  return prisma.favorite.count({
+    where: {
+      organizationId,
+      ...(listName ? { listName } : {}),
+    },
+  });
+}

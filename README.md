@@ -23,7 +23,7 @@ pnpm dev
 - Application : [http://localhost:3000](http://localhost:3000)
 - Santé : [http://localhost:3000/api/health](http://localhost:3000/api/health) → `{ status, db, storage }`
 - PostgreSQL : `localhost:15432` (évite les conflits avec un Postgres local sur 5432/5433)
-- Mailpit UI : [http://localhost:8025](http://localhost:8025)
+- Mailpit UI : [http://localhost:8025](http://localhost:8025) (e-mails locaux si `RESEND_API_KEY` est vide)
 - Stockage S3 (Silo) : [http://localhost:9001](http://localhost:9001) (`afrikvitae` / `afrikvitae_secret`)
 
 ### Comptes de démo (hors production)
@@ -58,11 +58,23 @@ Mot de passe commun : `Demo2026!` (uniquement si `NODE_ENV !== "production"`).
 | `pnpm db:studio`                | Prisma Studio                             |
 | `pnpm openapi:generate`         | Génération OpenAPI (stub W00)             |
 
+## Déploiement (Coolify)
+
+Image Docker multi-stage (`Dockerfile`, `output: "standalone"`), port **3000**, migrations Prisma au démarrage.
+
+```bash
+# Dépôt GitHub
+https://github.com/yarabyte/AFRIKVITAE-WEB
+```
+
+Dans Coolify : Build pack **Dockerfile**, Ports Exposes **3000**, variables d’environnement d’après `.env.example`. Guide détaillé : [`docs/deploy-coolify.md`](docs/deploy-coolify.md).
+
 ## Documentation
 
 - `docs/cahier-des-charges.md` — besoin fonctionnel
 - `docs/regles-metier.md` — quotas, visibilité, matching
 - `docs/api-v1-endpoints.md` — carte des routes API
+- `docs/deploy-coolify.md` — hébergement Coolify / VPS
 - `docs/decisions.md` — décisions techniques
 - `docs/backlog.md` — idées hors prompt
 - `design/` — design system et maquettes Stitch

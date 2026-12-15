@@ -276,8 +276,11 @@ model User {
   appSettingsUpdated AppSetting[] @relation("AppSettingUpdatedBy")
   confidentialShortlistsProposed ConfidentialShortlistEntry[] @relation("ShortlistProposedBy")
   applicationEvents ApplicationEvent[] @relation("ApplicationEventActor")
+  planRevisions PlanRevision[] @relation("PlanRevisionAuthor")
 
   @@unique([email])
+  @@index([role, status, createdAt])
+  @@index([status, createdAt])
   @@map("user")
 }
 
@@ -493,6 +496,7 @@ model CandidateProfile {
   @@index([availability])
   @@index([yearsExperience])
   @@index([isActive, isSearchable, moderationStatus])
+  @@index([moderationStatus, completeness, createdAt])
   @@index([mobilityScope])
 }
 
@@ -1043,6 +1047,8 @@ model Plan {
   updatedAt     DateTime     @updatedAt
 
   quotas        PlanQuota[]
+  revisions     PlanRevision[]
+  promoCodes    PromoCode[]
   subscriptions Subscription[]
   payments      Payment[]
 }
@@ -1058,6 +1064,46 @@ model PlanQuota {
   plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
 
   @@unique([planId, key])
+}
+
+/** Instantané d'un plan après modification admin (historique des versions). */
+model PlanRevision {
+  id          String   @id @default(cuid())
+  planId      String
+  snapshot    Json
+  changedById String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  plan      Plan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  changedBy User? @relation("PlanRevisionAuthor", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([planId, createdAt])
+}
+
+enum PromoDiscountType {
+  PERCENT
+  AMOUNT
+}
+
+/** Code promo simple (pourcentage ou montant XAF), appliqué au checkout. */
+model PromoCode {
+  id               String            @id @default(cuid())
+  code             String            @unique
+  discountType     PromoDiscountType
+  discountValue    Int
+  planId           String?
+  startsAt         DateTime
+  endsAt           DateTime
+  maxRedemptions   Int?
+  redemptionCount  Int               @default(0)
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  plan Plan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, startsAt, endsAt])
 }
 
 model Subscription {

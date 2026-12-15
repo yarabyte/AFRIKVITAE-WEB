@@ -135,3 +135,107 @@ Format : date · sujet · décision · raison.
 
 - **Décision** : le cron `job-queue` reste un no-op ; la diffusion ciblée reste fire-and-forget (décision W06).
 - **Raison** : crontab stable sans table JobQueue tant que le volume le permet.
+
+## 2026-12-05 — Web : protection routes via `proxy.ts` + layouts
+
+- **Décision** : Next.js 16 `src/proxy.ts` vérifie uniquement la présence du cookie de session Better Auth (`getSessionCookie`) pour `/espace-*` et `/admin` ; le contrôle de rôle et d'e-mail vérifié est fait dans chaque layout via `requireSpaceViewer`.
+- **Raison** : le proxy tourne en runtime Node sans accès métier lourd ; la source de vérité reste le serveur (layout).
+
+## 2026-12-05 — Onboarding recruteur : champs CDC §7.1
+
+- **Décision** : `POST /onboarding/role` accepte optionnellement `sectorDomainId`, `countryId`, `cityId`, `website` et les persiste sur `Organization` à la création ; `professionalEmailDomain` est dérivé de l'e-mail.
+- **Raison** : le formulaire web W10 collecte ces champs ; éviter un second appel PATCH juste après l'onboarding.
+
+## 2026-12-05 — Avertissement webmail recruteur (non bloquant)
+
+- **Décision** : denylist client (`src/lib/webmail.ts`) pour Gmail/Outlook/Yahoo/etc. ; affichage d'un avertissement « vérification manuelle plus longue », sans refus d'inscription.
+- **Raison** : CDC §7.1 privilégie l'e-mail pro ; bloquer trop tôt freinerait l'acquisition V1.
+
+## 2026-12-05 — Rate limit OTP Better Auth (fenêtre partagée)
+
+- **Décision** : `emailOTP.rateLimit = { window: 60, max: 5 }` (au lieu de max 1 / 45 s). Le délai « Renvoyer (45 s) » reste appliqué côté UI.
+- **Raison** : Better Auth applique la même fenêtre à send **et** verify ; max 1 bloquait les retries et les e2e séquentiels.
+
+## 2026-12-05 — next-intl sans segment `[locale]`
+
+- **Décision** : messages `fr` / `en` + plugin `createNextIntlPlugin` ; locale figée sur `fr` dans `src/i18n/request.ts` ; pas de dossier `app/[locale]` ni middleware i18n pour V1.
+- **Raison** : l'anglais est préparé (clés miroir) sans restructurer toutes les routes ; bascule cookie / préfixe reportée.
+
+## 2026-12-05 — Liens App Store / Play Store
+
+- **Décision** : `NEXT_PUBLIC_APP_STORE_URL` et `NEXT_PUBLIC_PLAY_STORE_URL` optionnels ; landing affiche un placeholder tant qu'ils sont vides.
+- **Raison** : apps non publiées au lancement web ; configurable sans redeploy de contenu.
+
+## 2026-12-07 — E-mails via Resend
+
+- **Décision** : `RESEND_API_KEY` prioritaire dans `mailer.ts` ; SMTP/Mailpit conservé en secours quand la clé est vide (dev / e2e). `RESEND_API_KEY` obligatoire en `production`.
+- **Raison** : délivrance réelle (Gmail, etc.) hors Mailpit ; React Email inchangé ; e2e Playwright reste branché sur Mailpit sans clé Resend.
+
+## 2026-12-07 — SMTP hébergeur afrikvitae.com
+
+- **Décision** : envoi via SMTP `afrikvitae.com:465` (SMTPS), compte `contact@afrikvitae.com` ; Resend laissé optionnel (clé vide = SMTP). Production accepte Resend **ou** SMTP authentifié.
+- **Raison** : boîte / DNS déjà chez l’hébergeur ; `MAIL_FROM` aligné sur l’utilisateur SMTP (souvent exigé).
+
+## 2026-12-07 — SMTP TLS rejectUnauthorized
+
+- **Décision** : `SMTP_TLS_REJECT_UNAUTHORIZED=false` en local/hébergeur tant que le certificat Plesk (`CN=Plesk`, expiré) n’est pas renouvelé.
+- **Raison** : Nodemailer refuse sinon (`certificate has expired`) ; le port 587 est fermé chez l’hébergeur. À remettre à `true` après renouvellement SSL mail.
+
+## 2026-12-15 — Recherche recruteur web : filtres avancés sans plan
+
+Si l’URL contient des filtres avancés alors que le plan n’a pas `ADVANCED_FILTERS`, on les retire côté serveur avant l’appel à `searchRecruiterTalents` (évite `PLAN_REQUIRED` sur une URL partagée) et l’UI les affiche verrouillés. Les facettes domaine + `q` + disponibilité + pays restent disponibles en Découverte.
+
+## 2026-12-07 — Dashboard admin : agrégats directs, pas de vues matérialisées
+
+- **Décision** : `GET /api/v1/admin/stats` calcule les KPI à la volée (Prisma + SQL `AT TIME ZONE 'Africa/Douala'`). Pas de vue matérialisée / cron de refresh en V1.
+- **Raison** : volumes MVP faibles ; simplifie le déploiement. À revisiter si p95 > 300 ms sous charge (index déjà présents sur `createdAt` / `status`).
+
+## 2026-12-07 — Dashboard : « recherches » = apparitions CandidateDailyStat
+
+- **Décision** : la tuile « Apparitions recherche » somme `CandidateDailyStat.appearances` sur la période. Pas d’événement `SearchEvent` tant que la recherche n’incrémente pas un compteur dédié.
+- **Raison** : pas de journal de requêtes recherche aujourd’hui ; le proxy reste honnête (libellé UI) et un vrai compteur `TALENT_SEARCHES` est noté au backlog.
+
+## 2026-12-07 — Dashboard : revenus réservés ADMIN+
+
+- **Décision** : `tiles.revenue` et `charts.revenueByMonth` sont `null` pour `MODERATOR` (`canViewRevenue: false`). Les autres KPI restent visibles.
+- **Raison** : critère W13 / CDC §37 — un modérateur ne voit pas les finances.
+
+## 2026-12-07 — Admin tarifs sur `/admin/tarifs` (pas `/admin/plans`)
+
+- **Décision** : l'UI W15 « plans et quotas » vit sous `/admin/tarifs` (libellé nav existant). Consultation `ADMIN`+, édition `SUPER_ADMIN`. Chaque mutation crée un `PlanRevision` (snapshot JSON) + `AuditLog`.
+- **Raison** : alignement nav /maquette back-office ; le path `/admin/plans` du prompt est un alias conceptuel.
+
+## 2026-12-07 — Codes promo au checkout
+
+- **Décision** : table `PromoCode` (PERCENT|AMOUNT) ; `checkoutBody.promoCode` optionnel ; montant final multiple de 5 ; `redemptionCount` incrémenté à la fulfillment SUCCEEDED (pas à l'init).
+- **Raison** : éviter de consommer le quota sur un paiement abandonné.
+
+## 2026-12-07 — Admin lists : pagination offset
+
+- **Décision** : les listes admin (`/admin/users`, `/candidates`, `/organizations`) utilisent `page` (1-based) + `limit` + `total` / `totalPages`, pas le curseur des routes publiques.
+- **Raison** : tableaux TanStack avec saut de page et compteur total ; le contrat mobile public reste en curseur.
+
+## 2026-12-07 — Suspendre une organisation
+
+- **Décision** : pas de champ `Organization.status` ; « suspendre » met tous les membres en `User.status = SUSPENDED` (sessions révoquées) et les offres `PUBLISHED` en `SUSPENDED`.
+- **Raison** : aligné sur le commentaire existant dans `report.service.ts` ; évite une migration de schéma pour V1.
+
+## 2026-12-07 — TanStack Table v8 pour l'admin
+
+- **Décision** : pin `@tanstack/react-table@8` (pas v9) pour les tableaux admin.
+- **Raison** : l'API v9 (`useTable` / features) casse les patterns shadcn DataTable documentés ; v8 suffit pour le rendu serveur paginé.
+
+## 2026-12-15 — Talent Premium mensuel à 5 000 XAF + 1er mois offert
+
+- **Décision** : `TALENT_PREMIUM_MONTHLY` passe de 2 500 à 5 000 XAF ; badge / mention « 1er mois offert » sur landing et `/tarifs`. L’application du mois gratuit au checkout reste en backlog.
+- **Raison** : offre commerciale demandée pour la landing.
+
+## 2026-12-15 — Candidat gratuit : lecture des offres sans candidature
+
+- **Décision** : `CANDIDATE_FREE` a `APPLY_TO_OFFERS = 0` et `BROWSE_OFFERS = 1`. La candidature est réservée à Talent Premium (`requireFeature` dans `applyToOffer`). Dérogation volontaire au CDC §29 (« candidature gratuite »).
+- **Raison** : différenciation freemium demandée sur la landing (carte Gratuit).
+
+## 2026-12-15 — Hébergement Coolify (Dockerfile standalone)
+
+- **Décision** : déploiement via Coolify en **Build pack Dockerfile** (pas Nixpacks) ; image multi-stage `output: "standalone"` ; `prisma migrate deploy` au démarrage (`RUN_MIGRATIONS`) ; Postgres / S3 / Redis provisionnés comme ressources Coolify séparées ; dépôt Git `yarabyte/AFRIKVITAE-WEB`.
+- **Raison** : contrôle de la taille d’image et de Prisma 7 ; aligné sur la stack VPS décrite dans les règles d’architecture.

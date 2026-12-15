@@ -8,6 +8,7 @@ export const checkoutBodySchema = z
     channel: checkoutChannelSchema,
     phone: z.string().trim().optional(),
     offerId: z.string().min(1).optional(),
+    promoCode: z.string().trim().min(3).max(32).optional(),
   })
   .strict();
 
@@ -45,6 +46,7 @@ export const paymentHistoryItemSchema = z.object({
   labelFr: z.string(),
   monthLabelFr: z.string(),
   meansFr: z.string(),
+  invoiceId: z.string().nullable(),
   invoiceNumber: z.string().nullable(),
   amount: z.number().int(),
   currency: z.string(),
@@ -85,6 +87,10 @@ export const subscriptionResponseSchema = z.object({
   cancelAtPeriodEnd: z.boolean(),
   disclaimerFr: z.string(),
 });
+
+export type PaymentHistoryItem = z.infer<typeof paymentHistoryItemSchema>;
+export type SubscriptionResponse = z.infer<typeof subscriptionResponseSchema>;
+export type PaymentsList = z.infer<typeof paymentsListSchema>;
 
 export const cancelSubscriptionResponseSchema = z.object({
   id: z.string(),

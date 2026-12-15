@@ -5,6 +5,10 @@ export const onboardingRoleBodySchema = z
     role: z.enum(["CANDIDATE", "RECRUITER"]),
     primaryDomainId: z.string().min(1).optional(),
     organizationName: z.string().trim().min(2).max(120).optional(),
+    sectorDomainId: z.string().min(1).optional(),
+    countryId: z.string().min(1).optional(),
+    cityId: z.string().min(1).optional(),
+    website: z.string().trim().max(200).optional(),
     firstName: z.string().trim().min(1).max(80).optional(),
     lastName: z.string().trim().min(1).max(80).optional(),
   })

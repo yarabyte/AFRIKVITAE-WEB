@@ -12,7 +12,7 @@ import type { Viewer } from "@/server/auth/viewer";
 import { prisma } from "@/server/db";
 import { ConflictError, NotFoundError, ValidationError } from "@/server/http/errors";
 import { notify } from "@/server/notifications/dispatch";
-import { getEntitlements } from "@/server/policies/entitlements";
+import { getEntitlements, requireFeature } from "@/server/policies/entitlements";
 import { projectCandidate } from "@/server/policies/project-candidate";
 import { requireCandidateProfile } from "@/server/services/candidate-helpers";
 import { DEFAULT_MATCHING_WEIGHTS, type MatchingWeights } from "@/server/services/matching.service";
@@ -53,6 +53,12 @@ function assertApplicationTransition(from: ApplicationStatus, to: ApplicationSta
 
 export async function applyToOffer(viewer: Viewer, offerId: string, body: ApplyBody) {
   const profile = await requireCandidateProfile(viewer);
+  const entitlements = await getEntitlements(viewer);
+  requireFeature(
+    entitlements,
+    "APPLY_TO_OFFERS",
+    "La candidature aux offres est réservée à Talent Premium.",
+  );
   const offer = await prisma.offer.findUnique({
     where: { id: offerId },
     include: {
@@ -178,7 +184,11 @@ export async function listCandidateApplications(
       take: limit + 1,
       include: {
         offer: {
-          include: { organization: { select: { name: true } } },
+          include: {
+            organization: { select: { name: true } },
+            domain: { select: { nameFr: true } },
+            city: { select: { nameFr: true } },
+          },
         },
         events: {
           where: { visibleToCandidate: true },
@@ -201,6 +211,9 @@ export async function listCandidateApplications(
       offerId: app.offerId,
       offerTitle: app.offer.title,
       organizationName: app.offer.organization.name,
+      domainNameFr: app.offer.domain?.nameFr ?? null,
+      cityNameFr: app.offer.city?.nameFr ?? null,
+      opportunityType: app.offer.opportunityType,
       status: app.status,
       statusLabelFr: APPLICATION_STATUS_LABEL_FR[app.status] ?? app.status,
       matchScore: app.matchScore,
@@ -253,6 +266,9 @@ export async function getCandidateApplication(viewer: Viewer, applicationId: str
     offerId: app.offerId,
     offerTitle: app.offer.title,
     organizationName: app.offer.organization.name,
+    domainNameFr: app.offer.domain?.nameFr ?? null,
+    cityNameFr: app.offer.city?.nameFr ?? null,
+    opportunityType: app.offer.opportunityType,
     status: app.status,
     statusLabelFr: APPLICATION_STATUS_LABEL_FR[app.status] ?? app.status,
     matchScore: app.matchScore,

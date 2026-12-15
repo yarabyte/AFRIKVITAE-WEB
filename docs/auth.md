@@ -65,11 +65,11 @@ OpenAPI complet de ces routes : W03 (`defineRoute`).
 
 Gabarits React Email (`src/emails/`) : OTP vérification, OTP reset, bienvenue candidat, bienvenue recruteur, alerte nouvelle connexion.
 
-Prévisualisation : `pnpm email:dev` (Mailpit SMTP en local : `localhost:1025`).
+Envoi via **Resend** si `RESEND_API_KEY` est défini ; sinon **SMTP** (hébergeur `afrikvitae.com:465`, ou Mailpit `localhost:1025` en local/e2e). Prévisualisation des gabarits : `pnpm email:dev`.
 
 ## Fichiers clés
 
 - `src/server/auth/auth.ts` — instance Better Auth
 - `src/server/auth/viewer.ts` — `getViewer` / `requireViewer`
 - `src/app/api/auth/[...all]/route.ts` — handler Next.js
-- `src/server/notifications/mailer.ts` — Nodemailer
+- `src/server/notifications/mailer.ts` — Resend (+ SMTP de secours)

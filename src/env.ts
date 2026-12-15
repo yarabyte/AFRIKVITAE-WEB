@@ -29,10 +29,23 @@ const serverSchema = z.object({
   S3_SECRET_KEY: z.string("S3_SECRET_KEY est requis").min(1, "S3_SECRET_KEY est requis"),
   S3_FORCE_PATH_STYLE: boolFromEnv,
 
-  SMTP_HOST: z.string("SMTP_HOST est requis").min(1, "SMTP_HOST est requis"),
-  SMTP_PORT: z.coerce.number().int().positive("SMTP_PORT doit être un entier positif"),
+  /** Clé API Resend. Si renseignée, prioritaire sur SMTP. */
+  RESEND_API_KEY: z.string().default(""),
+  /** SMTP (Mailpit en local, ou serveur hébergeur ex. afrikvitae.com:465) si Resend est vide. */
+  SMTP_HOST: z.string().default("localhost"),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_USER: z.string().default(""),
   SMTP_PASSWORD: z.string().default(""),
+  /** Forcer SMTPS ; sinon déduit du port (465 → true). */
+  SMTP_SECURE: z
+    .stringbool()
+    .optional()
+    .catch(() => undefined),
+  /**
+   * Vérifier le certificat TLS SMTP.
+   * false = accepter certificat expiré / auto-signé (Plesk). Défaut true.
+   */
+  SMTP_TLS_REJECT_UNAUTHORIZED: z.stringbool().default(true),
   MAIL_FROM: z.string("MAIL_FROM est requis").min(1, "MAIL_FROM est requis"),
 
   CINETPAY_API_KEY: z.string("CINETPAY_API_KEY est requis").min(1, "CINETPAY_API_KEY est requis"),
@@ -55,8 +68,14 @@ const serverSchema = z.object({
   PAYMENTS_ENABLED_ANDROID: boolFromEnv,
 });
 
+const optionalPublicUrl = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? undefined : v),
+  z.url().optional(),
+);
+
 const clientSchema = z.object({
-  // Variables NEXT_PUBLIC_* à ajouter ici lorsqu'elles seront nécessaires.
+  NEXT_PUBLIC_APP_STORE_URL: optionalPublicUrl,
+  NEXT_PUBLIC_PLAY_STORE_URL: optionalPublicUrl,
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
@@ -80,11 +99,30 @@ function parseServerEnv(): ServerEnv {
   if (!result.success) {
     throw new Error(formatEnvError(result.error));
   }
+  const hasResend = result.data.RESEND_API_KEY.length > 0;
+  const hasSmtpAuth =
+    result.data.SMTP_HOST.length > 0 &&
+    result.data.SMTP_HOST !== "localhost" &&
+    result.data.SMTP_USER.length > 0 &&
+    result.data.SMTP_PASSWORD.length > 0;
+  if (result.data.NODE_ENV === "production" && !hasResend && !hasSmtpAuth) {
+    throw new Error(
+      [
+        "Variables d'environnement manquantes ou invalides :",
+        "  - e-mails: renseigner RESEND_API_KEY ou un SMTP authentifié (SMTP_HOST/USER/PASSWORD)",
+        "",
+        "Copiez .env.example vers .env et renseignez les valeurs.",
+      ].join("\n"),
+    );
+  }
   return result.data;
 }
 
 function parseClientEnv(): ClientEnv {
-  const result = clientSchema.safeParse({});
+  const result = clientSchema.safeParse({
+    NEXT_PUBLIC_APP_STORE_URL: process.env.NEXT_PUBLIC_APP_STORE_URL ?? "",
+    NEXT_PUBLIC_PLAY_STORE_URL: process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? "",
+  });
   if (!result.success) {
     throw new Error(formatEnvError(result.error));
   }

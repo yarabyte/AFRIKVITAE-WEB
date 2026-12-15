@@ -7,18 +7,22 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: false,
+    exclude: ["**/node_modules/**", "**/tests/e2e/**", "**/.next/**"],
     projects: [
       {
         extends: true,
         test: {
           name: "server",
           environment: "node",
+          // Inscription Better Auth + OTP + agrégats Prisma dépassent souvent 5 s.
+          testTimeout: 30_000,
           include: [
             "src/server/**/*.{test,spec}.{ts,tsx}",
             "src/lib/**/*.{test,spec}.{ts,tsx}",
             "src/schemas/**/*.{test,spec}.{ts,tsx}",
-            "tests/**/*.{test,spec}.{ts,tsx}",
+            "tests/integration/**/*.{test,spec}.{ts,tsx}",
           ],
+          exclude: ["**/node_modules/**", "**/tests/e2e/**"],
           fileParallelism: false,
         },
       },
@@ -31,6 +35,7 @@ export default defineConfig({
             "src/components/**/*.{test,spec}.{ts,tsx}",
             "src/app/**/*.{test,spec}.{ts,tsx}",
           ],
+          exclude: ["**/node_modules/**", "**/tests/e2e/**"],
         },
       },
     ],

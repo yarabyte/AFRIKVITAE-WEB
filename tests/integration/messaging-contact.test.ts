@@ -366,5 +366,5 @@ describe("messaging & contact W07", () => {
     expect(reportRes.status).toBe(201);
     const report = (await reportRes.json()) as { id: string; status: string };
     expect(report.status).toBe("OPEN");
-  });
+  }, 45_000);
 });

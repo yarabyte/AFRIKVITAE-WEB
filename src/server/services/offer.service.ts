@@ -141,7 +141,10 @@ export async function listRecruiterOffers(
     take: limit + 1,
     include: {
       ...offerIncludeForMatching,
-      _count: { select: { applications: true } },
+      city: { select: { nameFr: true } },
+      _count: {
+        select: { applications: true, confidentialShortlists: true },
+      },
     },
   });
 
@@ -157,6 +160,8 @@ export async function listRecruiterOffers(
     badge: offerBadgeFr(o.status, o.diffusionMode),
     applicationsCount: o._count.applications,
     highMatchCount: 0, // filled below
+    confidentialShortlistCount: o._count.confidentialShortlists,
+    cityNameFr: o.city?.nameFr ?? null,
     expiresAt: o.expiresAt?.toISOString() ?? null,
     expiresInDays: daysUntil(o.expiresAt),
     publishedAt: o.publishedAt?.toISOString() ?? null,
@@ -380,6 +385,37 @@ export async function closeOffer(viewer: Viewer, offerId: string) {
     publishedAt: updated.publishedAt?.toISOString() ?? null,
     expiresAt: updated.expiresAt?.toISOString() ?? null,
   };
+}
+
+/** Duplique une offre en brouillon (titre suffixé « (copie) »). */
+export async function duplicateOffer(viewer: Viewer, offerId: string) {
+  const source = await getRecruiterOffer(viewer, offerId);
+  return createOffer(viewer, {
+    title: `${source.title} (copie)`.slice(0, 200),
+    description: source.description,
+    opportunityType: source.opportunityType,
+    domainId: source.domainId,
+    experienceMin: source.experienceMin,
+    experienceMax: source.experienceMax,
+    qualifications: source.qualifications,
+    countryId: source.countryId,
+    cityId: source.cityId,
+    remote: source.remote,
+    mobilityScope: source.mobilityScope,
+    startDate: source.startDate,
+    deadline: source.deadline,
+    requiredDocuments: source.requiredDocuments as CreateOfferBody["requiredDocuments"],
+    diffusionMode: source.diffusionMode,
+    earlyAccessPremium: source.earlyAccessPremium,
+    skills: source.skills.map((s) => ({
+      skillId: s.skillId,
+      isMandatory: s.isMandatory,
+    })),
+    languages: source.languages.map((l) => ({
+      languageId: l.languageId,
+      isMandatory: l.isMandatory,
+    })),
+  });
 }
 
 /** Approuve une offre en revue (admin / org vérifiée rétroactive) — usage interne. */

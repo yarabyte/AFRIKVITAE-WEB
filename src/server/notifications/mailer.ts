@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import nodemailer from "nodemailer";
 import { render } from "react-email";
+import { Resend } from "resend";
 
 import NewLoginAlertEmail from "@/emails/new-login-alert";
 import ResetPasswordOtpEmail from "@/emails/reset-password-otp";
@@ -17,11 +18,14 @@ type SendMailInput = {
   react: ReactElement;
 };
 
-function createTransport() {
+function createSmtpTransport() {
+  // Port 465 = SMTPS implicite ; 587 = STARTTLS (secure: false + requireTLS).
+  const secure = env.SMTP_SECURE ?? env.SMTP_PORT === 465;
   return nodemailer.createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
-    secure: false,
+    secure,
+    requireTLS: !secure && env.SMTP_PORT === 587,
     auth:
       env.SMTP_USER.length > 0
         ? {
@@ -29,16 +33,30 @@ function createTransport() {
             pass: env.SMTP_PASSWORD,
           }
         : undefined,
+    // Hébergeurs Plesk : certificat auto-signé / expiré fréquent — désactivable via env.
+    tls: {
+      rejectUnauthorized: env.SMTP_TLS_REJECT_UNAUTHORIZED,
+    },
   });
 }
 
 const globalForMailer = globalThis as typeof globalThis & {
-  __afrikvitaeTransport?: ReturnType<typeof createTransport>;
+  __afrikvitaeSmtpTransport?: ReturnType<typeof createSmtpTransport>;
+  __afrikvitaeResend?: Resend;
 };
 
-function getTransport() {
-  globalForMailer.__afrikvitaeTransport ??= createTransport();
-  return globalForMailer.__afrikvitaeTransport;
+function getSmtpTransport() {
+  globalForMailer.__afrikvitaeSmtpTransport ??= createSmtpTransport();
+  return globalForMailer.__afrikvitaeSmtpTransport;
+}
+
+function getResendClient(): Resend {
+  globalForMailer.__afrikvitaeResend ??= new Resend(env.RESEND_API_KEY);
+  return globalForMailer.__afrikvitaeResend;
+}
+
+function isResendConfigured(): boolean {
+  return env.RESEND_API_KEY.length > 0;
 }
 
 export async function sendMail(input: SendMailInput): Promise<void> {
@@ -50,7 +68,21 @@ export async function sendMail(input: SendMailInput): Promise<void> {
   }
 
   try {
-    await getTransport().sendMail({
+    if (isResendConfigured()) {
+      const { error } = await getResendClient().emails.send({
+        from: env.MAIL_FROM,
+        to: input.to,
+        subject: input.subject,
+        html,
+        text,
+      });
+      if (error) {
+        throw new Error(error.message);
+      }
+      return;
+    }
+
+    await getSmtpTransport().sendMail({
       from: env.MAIL_FROM,
       to: input.to,
       subject: input.subject,
@@ -58,9 +90,9 @@ export async function sendMail(input: SendMailInput): Promise<void> {
       text,
     });
   } catch (error) {
-    // En test, Mailpit peut être absent : la capture mémoire suffit.
+    // En test, le transport réel peut être absent : la capture mémoire suffit.
     if (process.env.NODE_ENV === "test") {
-      logger.warn({ err: error, to: input.to }, "SMTP send failed in test (captured in memory)");
+      logger.warn({ err: error, to: input.to }, "Mail send failed in test (captured in memory)");
       return;
     }
     throw error;

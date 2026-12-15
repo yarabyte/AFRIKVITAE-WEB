@@ -9,6 +9,7 @@ import type { Viewer } from "@/server/auth/viewer";
 import { prisma } from "@/server/db";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/server/http/errors";
 import { getPaymentProvider } from "@/server/payments/provider";
+import { applyPromoToAmount } from "@/server/services/admin-plans.service";
 import { requireOrganizationId } from "@/server/services/recruiter-helpers";
 import { audit } from "@/server/services/audit";
 
@@ -89,7 +90,18 @@ export async function checkout(viewer: Viewer, body: CheckoutBody, request: Requ
     throw new ValidationError("offerId n'est autorisé que pour JOB_POST_SINGLE.");
   }
 
-  const amount = ensureMultipleOf5(plan.priceAmount);
+  const baseAmount = ensureMultipleOf5(plan.priceAmount);
+  const priced = await applyPromoToAmount({
+    planId: plan.id,
+    amount: baseAmount,
+    promoCode: body.promoCode,
+  });
+  if (priced.amount <= 0) {
+    throw new ValidationError(
+      "Le montant après réduction est nul. Contactez le support pour activer la formule.",
+    );
+  }
+  const amount = priced.amount;
   const transactionId = generateTransactionId();
   const clientHeader = (request.headers.get("x-client") ?? "web").toLowerCase();
   const client = clientHeader === "mobile" ? "mobile" : "web";
@@ -132,6 +144,10 @@ export async function checkout(viewer: Viewer, body: CheckoutBody, request: Requ
         providerPayload: {
           client,
           platform,
+          listPriceAmount: baseAmount,
+          promoId: priced.promoId,
+          promoCode: body.promoCode?.trim().toUpperCase() ?? null,
+          discountAmount: priced.discountAmount,
         },
       },
     });

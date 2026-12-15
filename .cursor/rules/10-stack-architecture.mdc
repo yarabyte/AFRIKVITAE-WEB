@@ -15,7 +15,7 @@ alwaysApply: true
 - **TanStack Query** côté client uniquement quand un Server Component ne suffit pas ; **react-hook-form** + Zod pour les formulaires ; **TanStack Table** pour les tableaux admin ; **Recharts** pour les graphiques KPI.
 - **next-intl** (fr par défaut, en préparé).
 - Stockage fichiers : **S3 compatible** (MinIO auto-hébergé sur le VPS) via `@aws-sdk/client-s3` + URLs pré-signées. Bucket privé.
-- E-mails : **Nodemailer** (SMTP) + **React Email** pour les gabarits. Mailpit en dev.
+- E-mails : **Resend** (prod / envoi réel) + **React Email** pour les gabarits ; SMTP/Mailpit en secours local et e2e.
 - Push : **expo-server-sdk** (tokens Expo des apps mobiles).
 - Paiement : **CinetPay** (Mobile Money MTN/Orange + carte), derrière une interface `PaymentProvider`.
 - Tâches planifiées : route `POST /api/cron/<job>` protégée par `CRON_SECRET`, déclenchée par le cron du VPS (ou un conteneur cron). Pas de dépendance à un service managé.

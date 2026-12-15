@@ -18,6 +18,24 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/#[0-9A-Fa-f]{3,8}\\b/]",
+          message:
+            "Pas de couleur hexadécimale dans les composants — utilisez les tokens du design system.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/#[0-9A-Fa-f]{3,8}\\b/]",
+          message:
+            "Pas de couleur hexadécimale dans les composants — utilisez les tokens du design system.",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

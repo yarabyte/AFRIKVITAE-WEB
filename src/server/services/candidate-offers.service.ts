@@ -199,6 +199,7 @@ export async function listCandidateTargetedOffers(viewer: Viewer, query: Candida
       return rest;
     }),
     nextCursor: hasMore ? String(nextOffset) : null,
+    total: scored.length,
   };
 }
 
