@@ -239,3 +239,8 @@ Si l’URL contient des filtres avancés alors que le plan n’a pas `ADVANCED_F
 
 - **Décision** : déploiement via Coolify en **Build pack Dockerfile** (pas Nixpacks) ; image multi-stage `output: "standalone"` ; `prisma migrate deploy` au démarrage (`RUN_MIGRATIONS`) ; Postgres / S3 / Redis provisionnés comme ressources Coolify séparées ; dépôt Git `yarabyte/AFRIKVITAE-WEB`.
 - **Raison** : contrôle de la taille d’image et de Prisma 7 ; aligné sur la stack VPS décrite dans les règles d’architecture.
+
+## 2026-12-21 — Timeout SMTP à l'envoi d'OTP
+
+- **Décision** : le transport Nodemailer a des timeouts de 12 s (`connection` / `greeting` / `socket` / `dns`). Un échec d'envoi OTP renvoie `EMAIL_SEND_FAILED` au lieu de laisser la requête d'inscription sans réponse.
+- **Raison** : sur `test.afrikvitae.com`, `POST /api/auth/sign-up/email` crée le compte puis reste bloqué pendant l'envoi SMTP ; le formulaire restait sur « Création… ».

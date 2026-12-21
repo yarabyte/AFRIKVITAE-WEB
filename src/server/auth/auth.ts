@@ -241,11 +241,20 @@ export const auth = betterAuth({
       async sendVerificationOTP({ email, otp, type }) {
         // Await en test pour capturer l'OTP ; en prod le coût Resend/SMTP reste acceptable
         // (Better Auth recommande de ne pas bloquer — acceptable pour V1 / Mailpit).
-        if (type === "forget-password") {
-          await sendResetPasswordOtpEmail(email, otp);
-          return;
+        try {
+          if (type === "forget-password") {
+            await sendResetPasswordOtpEmail(email, otp);
+            return;
+          }
+          await sendVerificationOtpEmail(email, otp);
+        } catch (error) {
+          logger.error({ err: error }, "OTP email send failed");
+          throw new APIError("INTERNAL_SERVER_ERROR", {
+            code: "EMAIL_SEND_FAILED",
+            message:
+              "Impossible d'envoyer l'e-mail de vérification. Réessayez dans quelques instants.",
+          });
         }
-        await sendVerificationOtpEmail(email, otp);
       },
     }),
     bearer(),

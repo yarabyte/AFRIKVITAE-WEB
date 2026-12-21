@@ -18,6 +18,9 @@ type SendMailInput = {
   react: ReactElement;
 };
 
+/** Délais SMTP : sans eux, une connexion bloquée (pare-feu, TLS) fige l'inscription. */
+const SMTP_TIMEOUT_MS = 12_000;
+
 function createSmtpTransport() {
   // Port 465 = SMTPS implicite ; 587 = STARTTLS (secure: false + requireTLS).
   const secure = env.SMTP_SECURE ?? env.SMTP_PORT === 465;
@@ -37,7 +40,17 @@ function createSmtpTransport() {
     tls: {
       rejectUnauthorized: env.SMTP_TLS_REJECT_UNAUTHORIZED,
     },
+    connectionTimeout: SMTP_TIMEOUT_MS,
+    greetingTimeout: SMTP_TIMEOUT_MS,
+    socketTimeout: SMTP_TIMEOUT_MS,
+    dnsTimeout: SMTP_TIMEOUT_MS,
   });
+}
+
+function resetSmtpTransport() {
+  const transport = globalForMailer.__afrikvitaeSmtpTransport;
+  globalForMailer.__afrikvitaeSmtpTransport = undefined;
+  transport?.close();
 }
 
 const globalForMailer = globalThis as typeof globalThis & {
@@ -90,11 +103,24 @@ export async function sendMail(input: SendMailInput): Promise<void> {
       text,
     });
   } catch (error) {
+    if (!isResendConfigured()) {
+      resetSmtpTransport();
+    }
     // En test, le transport réel peut être absent : la capture mémoire suffit.
     if (process.env.NODE_ENV === "test") {
       logger.warn({ err: error, to: input.to }, "Mail send failed in test (captured in memory)");
       return;
     }
+    logger.error(
+      {
+        err: error,
+        to: input.to,
+        transport: isResendConfigured() ? "resend" : "smtp",
+        smtpHost: isResendConfigured() ? undefined : env.SMTP_HOST,
+        smtpPort: isResendConfigured() ? undefined : env.SMTP_PORT,
+      },
+      "Mail send failed",
+    );
     throw error;
   }
 }

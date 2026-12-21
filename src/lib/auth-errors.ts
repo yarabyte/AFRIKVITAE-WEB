@@ -29,6 +29,8 @@ const KNOWN: Record<string, string> = {
   FORBIDDEN: "Vous n'avez pas accès à cette ressource.",
   UNAUTHENTICATED: "Veuillez vous connecter.",
   ACCOUNT_SUSPENDED: "Ce compte est suspendu.",
+  EMAIL_SEND_FAILED:
+    "Impossible d'envoyer l'e-mail de vérification. Réessayez dans quelques instants.",
 };
 
 function normalizeCode(raw: string | number | undefined): string | undefined {
