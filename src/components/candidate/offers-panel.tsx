@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { z } from "zod";
 
+import { CandidatePageHeader } from "@/components/candidate/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateDouala } from "@/lib/format";
@@ -58,17 +59,16 @@ export function CandidateOffersPanel({
 }: CandidateOffersPanelProps) {
   return (
     <div className="flex w-full flex-col gap-4 md:gap-5">
-      <header>
-        <p className="text-on-surface-variant text-sm">Espace Expert</p>
-        <h1 className="font-heading text-on-surface text-2xl font-semibold tracking-tight">
-          Offres &amp; Suivi
-        </h1>
-      </header>
+      <CandidatePageHeader
+        eyebrow="Espace candidat"
+        title="Offres & suivi"
+        description="Suivez vos candidatures et découvrez les offres alignées avec votre profil."
+      />
 
       <div
         role="tablist"
         aria-label="Filtrer par vue"
-        className="border-outline-variant bg-surface-container grid grid-cols-2 gap-1 rounded-md border p-1"
+        className="border-outline-variant bg-surface-container grid max-w-xl grid-cols-2 gap-1 rounded-lg border p-1"
       >
         <Link
           href="/espace-candidat/offres?tab=applications"
@@ -110,7 +110,7 @@ export function CandidateOffersPanel({
 function ApplicationsList({ items }: { items: ApplicationItem[] }) {
   if (items.length === 0) {
     return (
-      <div className="border-outline-variant bg-surface-container-lowest rounded-lg border border-dashed px-4 py-10 text-center">
+      <div className="border-outline-variant bg-surface-container-lowest rounded-xl border border-dashed px-4 py-10 text-center">
         <p className="text-on-surface-variant text-sm">
           Aucune candidature pour l&apos;instant. Découvrez les offres compatibles avec votre
           profil.
@@ -140,7 +140,7 @@ function ApplicationsList({ items }: { items: ApplicationItem[] }) {
 
         return (
           <li key={app.id}>
-            <article className="border-outline-variant bg-surface-container-lowest flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
+            <article className="border-outline-variant bg-surface-container-lowest hover:border-primary/30 flex flex-col gap-3 rounded-xl border p-4 shadow-sm transition-colors">
               <header className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   {app.domainNameFr ? (
@@ -185,7 +185,7 @@ function ApplicationsList({ items }: { items: ApplicationItem[] }) {
 function TargetedOffersList({ items }: { items: OfferItem[] }) {
   if (items.length === 0) {
     return (
-      <div className="border-outline-variant bg-surface-container-lowest rounded-lg border border-dashed px-4 py-10 text-center">
+      <div className="border-outline-variant bg-surface-container-lowest rounded-xl border border-dashed px-4 py-10 text-center">
         <p className="text-on-surface-variant text-sm">
           Aucune offre ciblée pour le moment. Enrichissez votre profil pour améliorer le matching.
         </p>
@@ -209,7 +209,7 @@ function TargetedOffersList({ items }: { items: OfferItem[] }) {
         return (
           <li key={offer.id}>
             <article
-              className="border-outline-variant bg-surface-container-lowest flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
+              className="border-outline-variant bg-surface-container-lowest hover:border-primary/30 flex flex-col gap-3 rounded-xl border p-4 shadow-sm transition-colors"
               title={reasons || undefined}
             >
               <header className="flex items-start justify-between gap-2">

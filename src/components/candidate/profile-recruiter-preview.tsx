@@ -19,7 +19,7 @@ export function ProfileRecruiterPreview({ limited, full }: ProfileRecruiterPrevi
   const view = level === "LIMITED" ? limited : full;
 
   return (
-    <section className="border-outline-variant bg-surface-container-lowest rounded-lg border p-4 shadow-sm">
+    <section className="border-outline-variant bg-surface-container-lowest rounded-xl border p-4 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-heading text-on-surface text-base font-semibold">Aperçu recruteur</h2>

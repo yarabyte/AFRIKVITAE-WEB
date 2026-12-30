@@ -3,14 +3,15 @@
 import { Briefcase, Home, MessageSquare, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { SpaceShell } from "@/components/layouts/space-shell";
+import { SpaceShell, type SpaceIdentity } from "@/components/layouts/space-shell";
 
 type CandidateLayoutProps = {
   children: React.ReactNode;
   unreadCount?: number;
+  identity?: SpaceIdentity;
 };
 
-export function CandidateLayout({ children, unreadCount = 0 }: CandidateLayoutProps) {
+export function CandidateLayout({ children, unreadCount = 0, identity }: CandidateLayoutProps) {
   const t = useTranslations("Nav");
 
   const items = [
@@ -21,7 +22,12 @@ export function CandidateLayout({ children, unreadCount = 0 }: CandidateLayoutPr
   ];
 
   return (
-    <SpaceShell items={items} unreadCount={unreadCount}>
+    <SpaceShell
+      items={items}
+      unreadCount={unreadCount}
+      identity={identity}
+      spaceLabel="Espace candidat"
+    >
       {children}
     </SpaceShell>
   );

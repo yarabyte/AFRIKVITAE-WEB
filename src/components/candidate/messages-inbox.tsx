@@ -3,6 +3,7 @@ import { Shield } from "lucide-react";
 
 import { ContactRequestCard } from "@/components/candidate/contact-request-card";
 import { ConversationPanel } from "@/components/candidate/conversation-panel";
+import { CandidatePageHeader } from "@/components/candidate/page-header";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type {
@@ -37,14 +38,13 @@ export function MessagesInbox({
 
   return (
     <div className="flex w-full flex-col gap-4 md:gap-5">
-      <header>
-        <p className="text-on-surface-variant text-sm">Contacts protégés</p>
-        <h1 className="font-heading text-on-surface text-2xl font-semibold tracking-tight">
-          Messagerie
-        </h1>
-      </header>
+      <CandidatePageHeader
+        eyebrow="Contacts protégés"
+        title="Messagerie"
+        description="Échangez avec les recruteurs après acceptation, sans exposer vos coordonnées."
+      />
 
-      <div className="border-outline-variant bg-surface-container-low flex items-start gap-2 rounded-md border p-3">
+      <div className="border-outline-variant bg-surface-container-low flex items-start gap-2 rounded-xl border p-3">
         <Shield className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
         <p className="text-on-surface-variant text-sm text-pretty">
           Vos coordonnées personnelles restent confidentielles tant que vous n&apos;acceptez pas la
@@ -64,7 +64,7 @@ export function MessagesInbox({
               Nouvelle sollicitation ({pendingCount})
             </h2>
             {pendingRequests.length === 0 ? (
-              <p className="border-outline-variant bg-surface-container-lowest text-on-surface-variant rounded-lg border border-dashed px-4 py-6 text-center text-sm">
+              <p className="border-outline-variant bg-surface-container-lowest text-on-surface-variant rounded-xl border border-dashed px-4 py-6 text-center text-sm">
                 Aucune sollicitation en attente.
               </p>
             ) : (
@@ -79,7 +79,7 @@ export function MessagesInbox({
               Discussions actives
             </h2>
             {conversations.length === 0 ? (
-              <p className="border-outline-variant bg-surface-container-lowest text-on-surface-variant rounded-lg border border-dashed px-4 py-6 text-center text-sm">
+              <p className="border-outline-variant bg-surface-container-lowest text-on-surface-variant rounded-xl border border-dashed px-4 py-6 text-center text-sm">
                 Aucune discussion pour l&apos;instant. Acceptez une sollicitation pour commencer à
                 échanger.
               </p>
@@ -141,7 +141,7 @@ export function MessagesInbox({
             />
           </div>
         ) : (
-          <div className="border-outline-variant bg-surface-container-lowest text-on-surface-variant hidden items-center justify-center rounded-lg border border-dashed p-8 text-sm lg:flex">
+          <div className="border-outline-variant bg-surface-container-lowest text-on-surface-variant hidden min-h-64 items-center justify-center rounded-xl border border-dashed p-8 text-sm lg:flex">
             Sélectionnez une discussion pour afficher les messages.
           </div>
         )}

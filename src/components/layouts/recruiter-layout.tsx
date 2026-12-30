@@ -21,7 +21,7 @@ export function RecruiterLayout({ children, unreadCount = 0 }: RecruiterLayoutPr
   ];
 
   return (
-    <SpaceShell items={items} unreadCount={unreadCount}>
+    <SpaceShell items={items} unreadCount={unreadCount} spaceLabel="Espace recruteur">
       {children}
     </SpaceShell>
   );
