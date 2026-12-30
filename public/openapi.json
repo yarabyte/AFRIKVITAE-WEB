@@ -7788,6 +7788,293 @@
         }
       }
     },
+    "/candidate/cv/analyze": {
+      "post": {
+        "operationId": "analyzeCandidateCv",
+        "tags": ["candidate"],
+        "summary": "Lire le CV courant par IA et proposer des valeurs de profil",
+        "description": "Ne modifie pas le profil. `UNREADABLE` : le document n'est pas un CV exploitable. `UNAVAILABLE` : service d'analyse indisponible, proposer la saisie manuelle. Réponse possible jusqu'à 45 s.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "consent": {
+                    "type": "boolean",
+                    "enum": [true]
+                  }
+                },
+                "required": ["consent"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["READY", "UNREADABLE", "UNAVAILABLE"]
+                    },
+                    "suggestions": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "firstName": {
+                          "type": ["string", "null"]
+                        },
+                        "lastName": {
+                          "type": ["string", "null"]
+                        },
+                        "headline": {
+                          "type": ["string", "null"]
+                        },
+                        "summary": {
+                          "type": ["string", "null"]
+                        },
+                        "yearsExperience": {
+                          "type": ["integer", "null"],
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "primaryDomainId": {
+                          "type": ["string", "null"]
+                        },
+                        "countryId": {
+                          "type": ["string", "null"]
+                        },
+                        "cityId": {
+                          "type": ["string", "null"]
+                        },
+                        "skills": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "skillId": {
+                                "type": ["string", "null"]
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["skillId", "name"]
+                          }
+                        },
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "languageId": {
+                                "type": "string"
+                              },
+                              "level": {
+                                "type": ["string", "null"],
+                                "enum": ["BASIC", "INTERMEDIATE", "FLUENT", "NATIVE", null]
+                              }
+                            },
+                            "required": ["languageId", "level"]
+                          }
+                        },
+                        "experiences": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "company": {
+                                "type": "string"
+                              },
+                              "location": {
+                                "type": ["string", "null"]
+                              },
+                              "description": {
+                                "type": ["string", "null"]
+                              },
+                              "startMonth": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM`, ou `AAAA` si le CV ne précise pas le mois, ou null si absent."
+                              },
+                              "endMonth": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM`, ou `AAAA` si le CV ne précise pas le mois, ou null si absent."
+                              },
+                              "isCurrent": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "company",
+                              "location",
+                              "description",
+                              "startMonth",
+                              "endMonth",
+                              "isCurrent"
+                            ]
+                          }
+                        },
+                        "educations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "school": {
+                                "type": "string"
+                              },
+                              "degree": {
+                                "type": "string"
+                              },
+                              "field": {
+                                "type": ["string", "null"]
+                              },
+                              "startMonth": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM`, ou `AAAA` si le CV ne précise pas le mois, ou null si absent."
+                              },
+                              "endMonth": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM`, ou `AAAA` si le CV ne précise pas le mois, ou null si absent."
+                              }
+                            },
+                            "required": ["school", "degree", "field", "startMonth", "endMonth"]
+                          }
+                        },
+                        "certifications": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "issuer": {
+                                "type": "string"
+                              },
+                              "issuedOn": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM-JJ`, `AAAA-MM` ou `AAAA` selon la précision du CV, ou null si absent."
+                              },
+                              "expiresOn": {
+                                "type": ["string", "null"],
+                                "description": "`AAAA-MM-JJ`, `AAAA-MM` ou `AAAA` selon la précision du CV, ou null si absent."
+                              }
+                            },
+                            "required": ["name", "issuer", "issuedOn", "expiresOn"]
+                          }
+                        }
+                      },
+                      "required": [
+                        "firstName",
+                        "lastName",
+                        "headline",
+                        "summary",
+                        "yearsExperience",
+                        "primaryDomainId",
+                        "countryId",
+                        "cityId",
+                        "skills",
+                        "languages",
+                        "experiences",
+                        "educations",
+                        "certifications"
+                      ]
+                    }
+                  },
+                  "required": ["status", "suggestions"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Interdit / e-mail non vérifié / compte suspendu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erreur de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur serveur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/candidate/cv/download": {
       "get": {
         "operationId": "downloadCandidateCv",
@@ -11975,6 +12262,12 @@
                           "highMatchCount": {
                             "type": "integer"
                           },
+                          "confidentialShortlistCount": {
+                            "type": "integer"
+                          },
+                          "cityNameFr": {
+                            "type": ["string", "null"]
+                          },
                           "expiresAt": {
                             "type": ["string", "null"]
                           },
@@ -12004,6 +12297,8 @@
                           "badge",
                           "applicationsCount",
                           "highMatchCount",
+                          "confidentialShortlistCount",
+                          "cityNameFr",
                           "expiresAt",
                           "expiresInDays",
                           "publishedAt",
@@ -14512,9 +14807,12 @@
                     },
                     "nextCursor": {
                       "type": ["string", "null"]
+                    },
+                    "total": {
+                      "type": "integer"
                     }
                   },
-                  "required": ["items", "nextCursor"]
+                  "required": ["items", "nextCursor", "total"]
                 }
               }
             }
@@ -14651,6 +14949,23 @@
                           "organizationName": {
                             "type": "string"
                           },
+                          "domainNameFr": {
+                            "type": ["string", "null"]
+                          },
+                          "cityNameFr": {
+                            "type": ["string", "null"]
+                          },
+                          "opportunityType": {
+                            "type": "string",
+                            "enum": [
+                              "EMPLOYMENT",
+                              "MISSION",
+                              "CONSULTING",
+                              "PROJECT",
+                              "FREELANCE",
+                              "PARTNERSHIP"
+                            ]
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -14685,6 +15000,9 @@
                           "offerId",
                           "offerTitle",
                           "organizationName",
+                          "domainNameFr",
+                          "cityNameFr",
+                          "opportunityType",
                           "status",
                           "statusLabelFr",
                           "matchScore",
@@ -14822,6 +15140,23 @@
                     },
                     "organizationName": {
                       "type": "string"
+                    },
+                    "domainNameFr": {
+                      "type": ["string", "null"]
+                    },
+                    "cityNameFr": {
+                      "type": ["string", "null"]
+                    },
+                    "opportunityType": {
+                      "type": "string",
+                      "enum": [
+                        "EMPLOYMENT",
+                        "MISSION",
+                        "CONSULTING",
+                        "PROJECT",
+                        "FREELANCE",
+                        "PARTNERSHIP"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -15065,6 +15400,9 @@
                     "offerId",
                     "offerTitle",
                     "organizationName",
+                    "domainNameFr",
+                    "cityNameFr",
+                    "opportunityType",
                     "status",
                     "statusLabelFr",
                     "matchScore",
@@ -16137,6 +16475,9 @@
                           "confidentialBadgeFr": {
                             "type": ["string", "null"]
                           },
+                          "organizationId": {
+                            "type": "string"
+                          },
                           "organizationName": {
                             "type": "string"
                           },
@@ -16160,6 +16501,7 @@
                           "messageExcerpt",
                           "isConfidential",
                           "confidentialBadgeFr",
+                          "organizationId",
                           "organizationName",
                           "organizationCityNameFr",
                           "offerTitle",
@@ -17697,6 +18039,9 @@
                           "meansFr": {
                             "type": "string"
                           },
+                          "invoiceId": {
+                            "type": ["string", "null"]
+                          },
                           "invoiceNumber": {
                             "type": ["string", "null"]
                           },
@@ -17725,6 +18070,7 @@
                           "labelFr",
                           "monthLabelFr",
                           "meansFr",
+                          "invoiceId",
                           "invoiceNumber",
                           "amount",
                           "currency",

@@ -24,6 +24,13 @@ export default async function ConfidentialitePage() {
         publiée après validation juridique.
       </p>
       <p>
+        Lors de la création de son profil, un candidat peut demander la lecture automatique de son
+        CV. Avec son accord explicite, le fichier est alors transmis à Anthropic, fournisseur du
+        service d&apos;intelligence artificielle, uniquement pour proposer des informations à
+        reporter dans le profil. Rien n&apos;est ajouté au profil sans sa validation, et la saisie
+        manuelle reste toujours possible.
+      </p>
+      <p>
         Vous pouvez demander l&apos;accès, la rectification ou la suppression de vos données via les
         paramètres de compte, sous réserve des obligations légales de conservation.
       </p>

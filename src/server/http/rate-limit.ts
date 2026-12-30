@@ -8,7 +8,7 @@ import type Redis from "ioredis";
 import { env } from "@/env";
 import { RateLimitedError } from "@/server/http/errors";
 
-export type RateLimitProfile = "default" | "search" | "contact" | "checkout";
+export type RateLimitProfile = "default" | "search" | "contact" | "checkout" | "cvAnalysis";
 
 type ProfileConfig = {
   points: number;
@@ -20,6 +20,7 @@ const PROFILES: Record<RateLimitProfile, ProfileConfig> = {
   search: { points: 30, duration: 60 },
   contact: { points: 20, duration: 60 * 60 },
   checkout: { points: 10, duration: 60 * 60 },
+  cvAnalysis: { points: 5, duration: 60 * 60 },
 };
 
 const globalForLimiters = globalThis as typeof globalThis & {

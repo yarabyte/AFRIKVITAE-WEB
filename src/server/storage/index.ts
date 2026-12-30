@@ -14,4 +14,5 @@ export {
   deleteObject,
   putObjectBytes,
   putObjectForTests,
+  readObjectBytes,
 } from "./uploads";

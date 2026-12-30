@@ -44,23 +44,24 @@ Renseigner dans Coolify (onglet Environment). S’inspirer de `.env.example`.
 
 ### Runtime (obligatoires)
 
-| Variable                                      | Exemple / contrainte                                                |
-| --------------------------------------------- | ------------------------------------------------------------------- |
-| `NODE_ENV`                                    | `production`                                                        |
-| `APP_URL`                                     | `https://afrikvitae.com` (sans slash final)                         |
-| `BETTER_AUTH_URL`                             | Identique à `APP_URL`                                               |
-| `BETTER_AUTH_SECRET`                          | ≥ 32 caractères aléatoires                                          |
-| `DATABASE_URL`                                | URL Postgres Coolify (réseau interne)                               |
-| `S3_ENDPOINT`                                 | URL API S3 (path-style si MinIO)                                    |
-| `S3_REGION`                                   | ex. `us-east-1`                                                     |
-| `S3_BUCKET`                                   | Bucket privé                                                        |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY`             | Credentials                                                         |
-| `S3_FORCE_PATH_STYLE`                         | `true` pour MinIO / Silo                                            |
-| `MAIL_FROM`                                   | `AFRIKVITAE <contact@…>`                                            |
-| `RESEND_API_KEY` **ou** SMTP auth             | En prod : Resend **ou** `SMTP_HOST` + `SMTP_USER` + `SMTP_PASSWORD` |
-| `CINETPAY_API_KEY` / `SITE_ID` / `SECRET_KEY` | Compte CinetPay                                                     |
-| `CINETPAY_MODE`                               | `mock` (recette) ou `live`                                          |
-| `CRON_SECRET`                                 | ≥ 16 caractères (partagé avec le cron VPS)                          |
+| Variable                                      | Exemple / contrainte                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                    | `production`                                                                                                        |
+| `APP_URL`                                     | `https://afrikvitae.com` (sans slash final)                                                                         |
+| `BETTER_AUTH_URL`                             | Identique à `APP_URL`                                                                                               |
+| `BETTER_AUTH_SECRET`                          | ≥ 32 caractères aléatoires                                                                                          |
+| `DATABASE_URL`                                | URL Postgres Coolify (réseau interne)                                                                               |
+| `S3_ENDPOINT`                                 | URL API S3 (path-style si MinIO)                                                                                    |
+| `S3_REGION`                                   | ex. `us-east-1`                                                                                                     |
+| `S3_BUCKET`                                   | Bucket privé                                                                                                        |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY`             | Credentials                                                                                                         |
+| `S3_FORCE_PATH_STYLE`                         | `true` pour MinIO / Silo                                                                                            |
+| `MAIL_FROM`                                   | `AFRIKVITAE <contact@…>`                                                                                            |
+| `RESEND_API_KEY` **ou** SMTP auth             | En prod : Resend **ou** `SMTP_HOST` + `SMTP_USER` + `SMTP_PASSWORD`                                                 |
+| `ANTHROPIC_API_KEY`                           | Optionnelle : lecture des CV par IA. Vide = saisie manuelle dans l'app. `ANTHROPIC_CV_MODEL` pour changer de modèle |
+| `CINETPAY_API_KEY` / `SITE_ID` / `SECRET_KEY` | Compte CinetPay                                                                                                     |
+| `CINETPAY_MODE`                               | `mock` (recette) ou `live`                                                                                          |
+| `CRON_SECRET`                                 | ≥ 16 caractères (partagé avec le cron VPS)                                                                          |
 
 ### Optionnelles
 

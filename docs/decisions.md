@@ -244,3 +244,10 @@ Si l’URL contient des filtres avancés alors que le plan n’a pas `ADVANCED_F
 
 - **Décision** : le transport Nodemailer a des timeouts de 12 s (`connection` / `greeting` / `socket` / `dns`). Un échec d'envoi OTP renvoie `EMAIL_SEND_FAILED` au lieu de laisser la requête d'inscription sans réponse.
 - **Raison** : sur `test.afrikvitae.com`, `POST /api/auth/sign-up/email` crée le compte puis reste bloqué pendant l'envoi SMTP ; le formulaire restait sur « Création… ».
+
+## 2026-12-28 — Lecture du CV par IA (Anthropic)
+
+- **Décision** : `POST /candidate/cv/analyze` envoie le PDF courant à Claude (`ANTHROPIC_CV_MODEL`, défaut `claude-haiku-5-5`, effort `low`, 45 s max) et renvoie des propositions rattachées aux référentiels. Le profil n'est jamais modifié : le candidat valide dans l'app. Sans `ANTHROPIC_API_KEY`, la route répond `UNAVAILABLE`.
+- **Accord** : `consent: true` est exigé par l'API et tracé (`CV_AI_CONSENT_GIVEN`) avant l'envoi ; le résultat est tracé (`CV_ANALYZED`) sans contenu du CV.
+- **Dates** : une date incomplète (`2016`) est renvoyée telle quelle, jamais complétée.
+- **Raison** : accélérer la première complétion du profil tout en gardant le candidat maître de ses données.

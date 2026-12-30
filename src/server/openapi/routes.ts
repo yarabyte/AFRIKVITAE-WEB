@@ -29,6 +29,7 @@ import "@/app/api/v1/candidate/skills/route";
 import "@/app/api/v1/candidate/languages/route";
 import "@/app/api/v1/candidate/mobility/route";
 import "@/app/api/v1/candidate/cv/route";
+import "@/app/api/v1/candidate/cv/analyze/route";
 import "@/app/api/v1/candidate/cv/download/route";
 import "@/app/api/v1/candidate/visibility/route";
 import "@/app/api/v1/candidate/stats/route";

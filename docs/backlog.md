@@ -28,6 +28,12 @@ Idées et travaux hors périmètre du prompt en cours. À prioriser ultérieurem
 - Checkout `/espace-recruteur/abonnement` (CTA Premium pointe encore vers `/tarifs`)
 - Publication unitaire 20 000 FCFA quand quota d’offres atteint (CTA quota → `/tarifs` pour l’instant)
 
+## Import du CV par IA
+
+- Même parcours sur le site web (`/espace-candidat`) : l'API est prête, seule l'app mobile l'utilise
+- CV Word ou photo (PDF uniquement aujourd'hui)
+- Politique de confidentialité : faire valider juridiquement le paragraphe sur l'analyse par Anthropic (transfert hors Cameroun / UE, durée de conservation)
+
 ## Landing / tarifs
 
 - Appliquer réellement « 1er mois offert » au checkout `TALENT_PREMIUM_MONTHLY` (affichage landing déjà en place ; aujourd’hui le paiement reste à 5 000 XAF)

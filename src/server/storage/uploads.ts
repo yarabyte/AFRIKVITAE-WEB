@@ -152,6 +152,17 @@ export async function createDownloadUrl(
   return { downloadUrl, expiresIn: ttlSeconds };
 }
 
+/** Lecture serveur complète d'un objet (analyse du CV). */
+export async function readObjectBytes(key: string): Promise<Uint8Array> {
+  const client = getS3Client();
+  const object = await client.send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+  const bytes = await object.Body?.transformToByteArray();
+  if (!bytes || bytes.byteLength === 0) {
+    throw new Error("Objet vide sur le stockage.");
+  }
+  return bytes;
+}
+
 export async function deleteObject(key: string): Promise<void> {
   const client = getS3Client();
   await client.send(
