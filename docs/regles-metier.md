@@ -137,6 +137,7 @@ Score sur 100, poids dans `AppSetting matching.weights` :
 - Un critère marqué **obligatoire** dans l'offre et non satisfait → score plafonné à 40 et raison affichée.
 - L'API renvoie toujours `matchScore` **et** `matchReasons: string[]` (ex. « Domaine principal identique », « 4/5 compétences »).
 - Le paiement Talent Premium **n'augmente jamais** le score. Une mise en avant payante, si elle existe un jour, doit être étiquetée « Mis en avant ».
+- À l'ouverture d'une offre, `POST /offers/:id/compatibility` peut ajouter un avis IA (`score`, `verdict`, points forts, écarts). Cet avis est consultatif : un score bas ne bloque pas la candidature, et le `matchScore` par règles reste la référence des listes, candidatures et notifications. Le profil envoyé à Anthropic exclut le nom, l'e-mail, le téléphone, la photo et le CV. L'accord est demandé une fois (`offerAiConsentAt`).
 
 ## 8. Statuts
 

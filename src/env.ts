@@ -59,7 +59,7 @@ const serverSchema = z.object({
     .string("CRON_SECRET est requis")
     .min(16, "CRON_SECRET doit faire au moins 16 caractères"),
 
-  /** Lecture des CV par Claude. Vide = analyse indisponible, saisie manuelle côté app. */
+  /** Lecture des CV et compatibilité offre par Claude. Vide = analyse indisponible. */
   ANTHROPIC_API_KEY: z.string().default(""),
   ANTHROPIC_CV_MODEL: z.string().min(1).default("claude-haiku-5-5"),
 

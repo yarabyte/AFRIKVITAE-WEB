@@ -41,6 +41,12 @@ enum Availability {
   TO_DEFINE
 }
 
+enum OfferCompatibilityVerdict {
+  RECOMMENDED
+  POSSIBLE
+  NOT_RECOMMENDED
+}
+
 enum MobilityScope {
   LOCAL
   NATIONAL
@@ -462,6 +468,8 @@ model CandidateProfile {
   moderationStatus ModerationStatus @default(PENDING)
   moderationNote   String?
   completeness     Int            @default(0)
+  /** Accord pour envoyer le profil professionnel à Anthropic (compatibilité offre). */
+  offerAiConsentAt DateTime?
   publishedAt      DateTime?
   searchDocument   Unsupported("tsvector")?
   createdAt        DateTime       @default(now())
@@ -489,6 +497,7 @@ model CandidateProfile {
   blocks            Block[]
   confidentialShortlists ConfidentialShortlistEntry[]
   dailyStats        CandidateDailyStat[]
+  offerCompatibilities OfferCompatibility[]
 
   @@index([primaryDomainId])
   @@index([countryId])
@@ -831,6 +840,7 @@ model Offer {
   contactRequests          ContactRequest[]
   confidentialShortlists   ConfidentialShortlistEntry[]
   payments                 Payment[] @relation("PaymentForOffer")
+  compatibilities          OfferCompatibility[]
 
   @@index([organizationId, status])
   @@index([domainId, status])
@@ -865,6 +875,27 @@ model OfferLanguage {
   language Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
 
   @@unique([offerId, languageId])
+}
+
+/** Dernière analyse IA de compatibilité candidat × offre. Le score par règles n'est pas remplacé. */
+model OfferCompatibility {
+  id          String                       @id @default(cuid())
+  candidateId String
+  offerId     String
+  inputHash   String
+  score       Int
+  verdict     OfferCompatibilityVerdict
+  summary     String
+  strengths   Json
+  gaps        Json
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  offer     Offer            @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, offerId])
+  @@index([offerId])
 }
 
 model Application {

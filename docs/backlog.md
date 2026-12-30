@@ -28,6 +28,12 @@ Idées et travaux hors périmètre du prompt en cours. À prioriser ultérieurem
 - Checkout `/espace-recruteur/abonnement` (CTA Premium pointe encore vers `/tarifs`)
 - Publication unitaire 20 000 FCFA quand quota d’offres atteint (CTA quota → `/tarifs` pour l’instant)
 
+## Compatibilité offre par IA
+
+- Afficher le même avis sur le site web candidat
+- Étendre l'analyse aux listes d'offres
+- Score IA côté recruteur
+
 ## Import du CV par IA
 
 - Même parcours sur le site web (`/espace-candidat`) : l'API est prête, seule l'app mobile l'utilise

@@ -66,6 +66,7 @@ import "@/app/api/v1/candidate/applications/[id]/route";
 import "@/app/api/v1/candidate/applications/[id]/withdraw/route";
 import "@/app/api/v1/offers/[id]/route";
 import "@/app/api/v1/offers/[id]/apply/route";
+import "@/app/api/v1/offers/[id]/compatibility/route";
 import "@/app/api/v1/public/offers/route";
 
 // W07 — mise en relation, messagerie, signalements

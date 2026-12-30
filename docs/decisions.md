@@ -251,3 +251,10 @@ Si l’URL contient des filtres avancés alors que le plan n’a pas `ADVANCED_F
 - **Accord** : `consent: true` est exigé par l'API et tracé (`CV_AI_CONSENT_GIVEN`) avant l'envoi ; le résultat est tracé (`CV_ANALYZED`) sans contenu du CV.
 - **Dates** : une date incomplète (`2016`) est renvoyée telle quelle, jamais complétée.
 - **Raison** : accélérer la première complétion du profil tout en gardant le candidat maître de ses données.
+
+## 2026-12-30 — Compatibilité offre par IA (Anthropic)
+
+- **Décision** : `POST /offers/:id/compatibility` compare le profil professionnel et l'offre avec Claude (`ANTHROPIC_CV_MODEL`, effort `low`, 30 s max) et renvoie un avis consultatif. Le `matchScore` par règles et `POST /offers/:id/apply` restent inchangés. Sans `ANTHROPIC_API_KEY`, la route répond `UNAVAILABLE`.
+- **Accord** : `consent: true` est exigé au premier appel, puis mémorisé sur `CandidateProfile.offerAiConsentAt` et tracé (`OFFER_AI_CONSENT_GIVEN`). Le résultat `READY` est mis en cache tant que le profil et l'offre n'ont pas changé.
+- **Données** : ni nom, ni e-mail, ni téléphone, ni photo, ni PDF du CV. Les journaux ne conservent pas le contenu du profil.
+- **Raison** : aider le candidat à juger une offre à l'ouverture, sans transformer le score en droit de candidater.

@@ -31,6 +31,12 @@ export default async function ConfidentialitePage() {
         manuelle reste toujours possible.
       </p>
       <p>
+        À l&apos;ouverture d&apos;une offre, un candidat peut aussi demander une estimation de
+        compatibilité. Avec son accord, donné une fois, son profil professionnel est transmis à
+        Anthropic, sans le CV, le nom, l&apos;e-mail ni le téléphone. L&apos;avis obtenu est
+        consultatif : il ne bloque pas la candidature et ne garantit ni entretien ni recrutement.
+      </p>
+      <p>
         Vous pouvez demander l&apos;accès, la rectification ou la suppression de vos données via les
         paramètres de compte, sous réserve des obligations légales de conservation.
       </p>

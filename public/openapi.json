@@ -16022,6 +16022,161 @@
         }
       }
     },
+    "/offers/{id}/compatibility": {
+      "post": {
+        "operationId": "analyzeOfferCompatibility",
+        "tags": ["offers"],
+        "summary": "Analyser par IA la compatibilité du candidat avec une offre",
+        "description": "Avis consultatif. Ne bloque pas la candidature et ne remplace pas matchScore. `consent: true` exigé au premier appel. `CONSENT_REQUIRED` : aucun envoi au fournisseur. `UNAVAILABLE` : service d'analyse indisponible. Réponse possible jusqu'à 30 s. 20 appels / heure.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "consent": {
+                    "type": "boolean",
+                    "enum": [true]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["READY", "CONSENT_REQUIRED", "UNAVAILABLE"]
+                    },
+                    "score": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "verdict": {
+                      "type": ["string", "null"],
+                      "enum": ["RECOMMENDED", "POSSIBLE", "NOT_RECOMMENDED", null]
+                    },
+                    "summary": {
+                      "type": ["string", "null"]
+                    },
+                    "strengths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "gaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["status", "score", "verdict", "summary", "strengths", "gaps"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Non authentifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Interdit / e-mail non vérifié / compte suspendu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Erreur de validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erreur serveur",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/offers": {
       "get": {
         "operationId": "listPublicOffers",
